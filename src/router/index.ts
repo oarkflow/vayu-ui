@@ -2,6 +2,44 @@
 // loaders with abort, guards, prefetch, lazy routes, scroll restoration.
 import { signal, computed, batch, createContext, useContext, setContextValue, untrack, onCleanup, renderScope, type ReadonlySignal } from "../core/reactive.js";
 import { h, createComponent } from "../dom/runtime.js";
+import type { Component } from "../core/hooks.js";
+
+export interface RouteLocation {
+  path: string;
+  query: Record<string, string>;
+  search: string;
+  hash: string;
+}
+export interface RouteContext {
+  to: RouteLocation;
+  from: RouteLocation;
+  params: Record<string, string>;
+  query: Record<string, string>;
+}
+export type RouteGuard = (context: RouteContext) => boolean | string | void | Promise<boolean | string | void>;
+export interface RouteDefinition {
+  path: string;
+  component?: Component<any> | (() => unknown);
+  layout?: Component<any> | (() => unknown);
+  children?: RouteDefinition[];
+  guard?: RouteGuard;
+  loader?: (context: RouteContext & { signal: AbortSignal }) => unknown | Promise<unknown>;
+  errorElement?: Component<any> | (() => unknown);
+  pending?: Component<any> | (() => unknown);
+  lazy?: () => Promise<unknown>;
+  preload?: () => Promise<unknown>;
+}
+export interface RouterOptions {
+  routes?: RouteDefinition[];
+  mode?: "history" | "hash" | "memory";
+  base?: string;
+  initialPath?: string;
+  guards?: RouteGuard[];
+  scrollRestoration?: boolean;
+  a11y?: boolean;
+  manageFocus?: boolean;
+  start?: boolean;
+}
 
 const RouterContext = createContext<any>(null);
 let activeRouter: any = null;
@@ -96,7 +134,7 @@ function announceRoute(options: any, loc: any) {
   (typeof requestAnimationFrame === "function" ? requestAnimationFrame : (f: any) => setTimeout(f, 0))(run);
 }
 
-export function createRouter(options: any = {}) {
+export function createRouter(options: RouterOptions = {}) {
   const mode = options.mode || (typeof window === "undefined" ? "memory" : "history");
   const base = (options.base || "").replace(/\/$/, "");
   const flat = flattenRoutes(options.routes || []);
@@ -142,7 +180,7 @@ export function createRouter(options: any = {}) {
     const checks = [...guards, ...chain.map((route: any) => route.guard).filter(Boolean)];
     try {
       for (const guard of checks) {
-        const verdict = await guard({ to: loc, from: locationSig.peek(), params: found?.params || {} });
+        const verdict = await guard({ to: loc, from: locationSig.peek(), params: found?.params || {}, query: loc.query });
         if (token !== navToken || verdict === false) return false;
         if (typeof verdict === "string") {
           if (redirects >= 16) throw new Error("Too many route redirects");
@@ -179,7 +217,7 @@ export function createRouter(options: any = {}) {
     if (controller) {
       try {
         const results = await Promise.all(loaders.map((r: any) =>
-          r.loader({ params: found.params, query: loc.query, signal: controller.signal, request: null })));
+          r.loader({ to: loc, from: locationSig.peek(), params: found.params, query: loc.query, signal: controller.signal })));
         if (controller.signal.aborted) return false;
         dataSig.set(results[results.length - 1]);
       } catch (err: any) {

@@ -195,8 +195,26 @@ export function resumeLoaderScript(actionMap: any, nonce: any) {
 
 // ------------------------------------------------------------- server functions
 
-const serverFns: any = new Map();
-export function defineServerFn(id: any, handler: any) {
+export interface ServerFnContext { request: Request }
+export type ServerFnHandler<Args extends unknown[] = unknown[], Result = unknown> =
+  (...args: [...Args, context: ServerFnContext]) => Result | Promise<Result>;
+export interface ServerFnClientOptions {
+  endpoint?: string;
+  headers?: HeadersInit;
+  credentials?: RequestCredentials;
+  signal?: AbortSignal;
+  fetch?: typeof fetch;
+}
+export class ServerFnError extends Error {
+  constructor(message: string, readonly status: number, readonly functionId: string) {
+    super(message);
+    this.name = "ServerFnError";
+  }
+}
+
+const serverFns = new Map<string, (...args: any[]) => unknown>();
+export function defineServerFn<Args extends unknown[], Result>(id: string, handler: ServerFnHandler<Args, Result>): ServerFnHandler<Args, Result> {
+  if (!id || id.startsWith("/") || id.includes("..") || /[?#\0]/.test(id)) throw new Error("Server function ID must be a non-empty relative identifier");
   serverFns.set(id, handler);
   return handler;
 }
@@ -216,8 +234,12 @@ export async function handleServerFn(request: any, pathname: any, options: { all
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
   if (crossSiteBlocked(request, options.allowedOrigins)) return json({ error: "Cross-site request blocked" }, 403);
   const limit = options.maxBodyBytes ?? 1_000_000;
-  const declared = Number(request.headers.get("content-length"));
-  if (declared > limit) return json({ error: "Payload too large" }, 413);
+  const lengthHeader = request.headers.get("content-length");
+  if (lengthHeader !== null) {
+    const declared = Number(lengthHeader);
+    if (!Number.isSafeInteger(declared) || declared < 0) return json({ error: "Invalid content length" }, 400);
+    if (declared > limit) return json({ error: "Payload too large" }, 413);
+  }
   let id;
   try { id = decodeURIComponent(pathname.slice("/__vayu/fn/".length)); }
   catch { return json({ error: "Invalid function ID" }, 400); }
@@ -226,10 +248,13 @@ export async function handleServerFn(request: any, pathname: any, options: { all
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return json({ error: "Expected application/json" }, 415);
   }
-  const text = await request.text().catch(() => null);
-  if (text == null || text.length > limit) return json({ error: "Payload too large" }, 413);
-  let body: any = null;
-  try { body = JSON.parse(text); } catch {}
+  let text: string | null;
+  try { text = await readLimitedBody(request, limit); }
+  catch { return json({ error: "Invalid request body encoding" }, 400); }
+  if (text === null) return json({ error: "Payload too large" }, 413);
+  let body: any;
+  try { body = JSON.parse(text); }
+  catch { return json({ error: "Invalid JSON body" }, 400); }
   const args = body?.args;
   if (!Array.isArray(args)) return json({ error: "Expected an args array" }, 400);
   try {
@@ -238,6 +263,30 @@ export async function handleServerFn(request: any, pathname: any, options: { all
   } catch (err: any) {
     return json({ error: "Server function failed" }, 500);
   }
+}
+async function readLimitedBody(request: Request, limit: number): Promise<string | null> {
+  if (!Number.isSafeInteger(limit) || limit < 0) throw new RangeError("maxBodyBytes must be a non-negative safe integer");
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > limit) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const body = new Uint8Array(bytes);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(body); }
+  catch { throw new Error("Invalid UTF-8 request body"); }
 }
 function json(body: any, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -254,6 +303,18 @@ const SECURITY_HEADERS: Record<string, string> = {
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
 };
+export interface RequestHandlerOptions {
+  render?: (url: URL, request: Request, context: { nonce?: string }) => string | Response | Promise<string | Response>;
+  template?: (html: string, url: URL, context: { nonce?: string }) => string;
+  onRequest?: (request: Request, url: URL) => Response | null | undefined | Promise<Response | null | undefined>;
+  onError?: (error: unknown, request: Request) => Response | Promise<Response>;
+  actions?: Record<string, string>;
+  headers?: HeadersInit;
+  nonce?: string;
+  csp?: string | ((nonce?: string) => string);
+  allowedOrigins?: string[];
+  maxBodyBytes?: number;
+}
 function makeNonce() {
   const bytes = new Uint8Array(16);
   globalThis.crypto.getRandomValues(bytes);
@@ -262,8 +323,8 @@ function makeNonce() {
   return btoa(bin).replace(/[+/=]/g, c => (c === "+" ? "-" : c === "/" ? "_" : ""));
 }
 
-export function createRequestHandler(options: any = {}) {
-  return async function handler(request: any) {
+export function createRequestHandler(options: RequestHandlerOptions = {}) {
+  return async function handler(request: Request): Promise<Response> {
     const url = new URL(request.url);
     try {
       if (options.onRequest) {
@@ -278,13 +339,14 @@ export function createRequestHandler(options: any = {}) {
       // Per-request CSP nonce: pass `csp: (nonce) => "script-src 'nonce-" + nonce + "'"`
       // (or a string with {nonce}); render(url, request, { nonce }) receives it.
       const nonce = options.csp ? makeNonce() : options.nonce;
+      if (!options.render) return new Response("No render handler configured", { status: 500, headers: SECURITY_HEADERS });
       const result = await options.render(url, request, { nonce });
       if (result instanceof Response) return result;
       let html = String(result);
       if (options.actions) html += resumeLoaderScript(options.actions, nonce);
       if (options.template) html = options.template(html, url, { nonce });
       const csp = typeof options.csp === "function" ? options.csp(nonce)
-        : typeof options.csp === "string" ? options.csp.replace(/\{nonce\}/g, nonce) : undefined;
+        : typeof options.csp === "string" ? options.csp.replace(/\{nonce\}/g, nonce ?? "") : undefined;
       return new Response(html, {
         headers: {
           "content-type": "text/html; charset=utf-8",

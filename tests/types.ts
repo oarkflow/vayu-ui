@@ -28,3 +28,28 @@ const pack: IconPack = "fa6";
 const result: Promise<IconType> = loadIcon(pack, "FaGithub");
 // @ts-expect-error sizes are SVG lengths
 FiSearch({ size: false });
+
+import { serverFn } from "vayu-ui/data";
+import { createRequestHandler, defineServerFn } from "vayu-ui/server";
+import { createRouter } from "vayu-ui/router";
+defineServerFn<[id: string], number>("user.lookup", id => id.length);
+const lookupUser = serverFn<[id: string], number>("user.lookup", { credentials: "same-origin" });
+const lookupResult: Promise<number> = lookupUser("42");
+// @ts-expect-error server function argument types are preserved
+lookupUser(42);
+createRouter({ mode: "memory", routes: [{
+  path: "/users/:id",
+  loader: ({ params, query, signal }) => {
+    signal.throwIfAborted();
+    return `${params.id}:${query.page ?? "1"}`;
+  },
+}] });
+// @ts-expect-error router mode is a closed set
+createRouter({ mode: "filesystem" });
+createRequestHandler({
+  render: (url, request, { nonce }) => `${url.pathname}:${request.method}:${nonce ?? ""}`,
+  maxBodyBytes: 64_000,
+  allowedOrigins: ["https://example.test"],
+});
+// @ts-expect-error request body limits must be numeric
+createRequestHandler({ maxBodyBytes: "large" });

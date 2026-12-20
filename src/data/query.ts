@@ -308,17 +308,37 @@ export function createResource(source: any, fetcher: any, options: any = {}) {
   return [read, { mutate: (v: any) => data.set(typeof v === "function" ? v(data.peek()) : v), refetch: () => load(untrack(sourceFn)) }] as const;
 }
 
-/** Client stub for a server function defined with defineServerFn (vayu-ui/server). */
-export function serverFn(id: any, options: any = {}) {
-  const endpoint = options.endpoint || "/__vayu/fn/";
-  return async (...args: any) => {
-    const res = await fetch(endpoint + encodeURIComponent(id), {
+export interface ServerFnOptions {
+  endpoint?: string;
+  headers?: HeadersInit;
+  credentials?: RequestCredentials;
+  signal?: AbortSignal;
+  fetch?: typeof fetch;
+}
+export class ServerFunctionError extends Error {
+  constructor(message: string, readonly status: number, readonly functionId: string) {
+    super(message);
+    this.name = "ServerFunctionError";
+  }
+}
+
+/** Typed client stub for a server function defined with defineServerFn. */
+export function serverFn<Args extends unknown[] = unknown[], Result = unknown>(id: string, options: ServerFnOptions = {}): (...args: Args) => Promise<Result> {
+  if (!id || id.startsWith("/") || id.includes("..") || /[?#\0]/.test(id)) throw new Error("Server function ID must be a non-empty relative identifier");
+  const endpoint = options.endpoint ?? "/__vayu/fn/";
+  const request = options.fetch ?? fetch;
+  return async (...args: Args): Promise<Result> => {
+    const headers = new Headers(options.headers);
+    if (!headers.has("content-type")) headers.set("content-type", "application/json");
+    const res = await request(endpoint + encodeURIComponent(id), {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
+      credentials: options.credentials,
+      signal: options.signal,
       body: JSON.stringify({ args }),
     });
     const payload = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(payload.error || `Server function ${id} failed (${res.status})`);
-    return payload.result;
+    if (!res.ok) throw new ServerFunctionError(payload.error || `Server function ${id} failed (${res.status})`, res.status, id);
+    return payload.result as Result;
   };
 }

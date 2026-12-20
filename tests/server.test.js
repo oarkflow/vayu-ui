@@ -5,6 +5,7 @@ import {
   onCleanup, onMount, defineStore, useId, createQuery, createRouter, Router, lazy,
   createRequestHandler, defineServerFn,
 } from "../dist/index.js";
+import { serverFn, ServerFunctionError } from "../dist/data.js";
 
 test("nested async SSR flushes the shell and disposes on success, error and cancellation", { timeout: 2000 }, async () => {
   let release;
@@ -73,6 +74,51 @@ test("server functions follow request middleware and validate JSON arguments", a
   assert.equal(calls, 0);
   assert.equal((await request('{"args":[]}')).status, 200);
   assert.equal(calls, 1);
+});
+
+test("server function bodies are bounded by actual streamed bytes", async () => {
+  defineServerFn("bounded", value => value);
+  const handler = createRequestHandler({ maxBodyBytes: 12, render: () => "" });
+  const request = body => handler(new Request("http://localhost/__vayu/fn/bounded", {
+    method: "POST", body, headers: { "content-type": "application/json" },
+  }));
+  assert.equal((await request('{"args":[]}')).status, 200);
+  assert.equal((await request('{"args":["ééé"]}')).status, 413);
+
+  const streamed = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"args":['));
+      controller.enqueue(new Uint8Array(24).fill(32));
+      controller.enqueue(new TextEncoder().encode(']}'));
+      controller.close();
+    },
+  });
+  const response = await handler(new Request("http://localhost/__vayu/fn/bounded", {
+    method: "POST", body: streamed, duplex: "half",
+    headers: { "content-type": "application/json" },
+  }));
+  assert.equal(response.status, 413);
+});
+
+test("typed server function client forwards request options and preserves errors", async () => {
+  let sent;
+  const call = serverFn("lookup", {
+    endpoint: "/api/fn/", credentials: "include", headers: { "x-request": "yes" },
+    signal: new AbortController().signal,
+    fetch: async (url, init) => {
+      sent = { url, init };
+      return Response.json({ result: 42 });
+    },
+  });
+  assert.equal(await call("a"), 42);
+  assert.equal(sent.url, "/api/fn/lookup");
+  assert.equal(sent.init.credentials, "include");
+  assert.equal(new Headers(sent.init.headers).get("x-request"), "yes");
+  assert.deepEqual(JSON.parse(sent.init.body), { args: ["a"] });
+
+  await assert.rejects(serverFn("lookup", {
+    fetch: async () => Response.json({ error: "Denied" }, { status: 403 }),
+  })(), error => error instanceof ServerFunctionError && error.status === 403 && error.functionId === "lookup");
 });
 
 test("Node adapter forwards disconnects to a pending SSR render", { timeout: 5000 }, async () => {

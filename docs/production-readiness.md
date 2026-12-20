@@ -11,7 +11,7 @@ your product depends on.
 | Data and SSR | Query deduplication, cancellation, cache snapshots, concurrent renders, streaming shell and Node disconnect cleanup | Sustained concurrent traffic, slow upstream services and deployment proxy buffering |
 | SVG icons | Every export checked and server-rendered, individual browser interactions, SSR root claiming and SVG reference IDs | Visual regression testing across all families and themes |
 | Tooling | Strict TypeScript consumers, HMR, example apps, packaged exports and CLI, Chrome smoke tests of both output modes | Firefox, WebKit, mobile and assistive technology coverage |
-| Public API | Typed signal tuples, read-only derived values, query results, route params, icon components, native HTML/SVG JSX attributes, and typed Button/Toggle/Progress/Separator/Avatar/TextField/DatePicker props | Component-specific types for the remaining compound widgets and stricter route/server option types |
+| Public API | Typed signal tuples, read-only derived values, query results, route params, icon components, native HTML/SVG JSX attributes, and typed Button/Toggle/Progress/Separator/Avatar/TextField/DatePicker props; server function client/server signatures and request limits | Component-specific types for the remaining compound widgets and stricter route option types |
 
 ## Release checks
 
@@ -27,8 +27,11 @@ pnpm pack:check
 pnpm build
 ```
 
-The size report is informational. No raw, gzip or Brotli size threshold
-blocks a build or publication. The package check creates a temporary archive,
+The size report measures the shipped playground and tree-shaken framework
+examples, not the full icon catalog. `vayu` and `vayu-counter` Brotli budgets
+default to 7,500 B and 3,800 B; set `VAYU_APP_BROTLI_BUDGET` or
+`VAYU_COUNTER_BROTLI_BUDGET` to adjust them. Icon imports remain per-icon and
+the catalog does not count toward those app budgets. The package check creates a temporary archive,
 imports every public module and typechecks a standalone TypeScript consumer.
 It does not publish the package.
 
@@ -51,3 +54,9 @@ It does not publish the package.
   slow children resolve.
 - Test the chosen base path, asset URLs and refresh behavior on the target host.
   Keep older hashed chunks available during a rollout for clients with open tabs.
+- Use the Fetch-standard `createRequestHandler` with the Node adapter or export
+  it from a Fetch runtime entry point. Follow [deployment guidance](deployment.md)
+  for streaming, public hosting, origin allowlists and request limits.
+- Vayu has no React Server Components protocol. Its supported server rendering
+  model is SSR/SSG with claiming hydration, islands, and resumable actions;
+  applications needing RSC semantics need a separate framework integration.
