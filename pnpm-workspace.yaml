@@ -1,0 +1,6 @@
+packages:
+  - bench
+  - examples/*
+
+allowBuilds:
+  esbuild: true

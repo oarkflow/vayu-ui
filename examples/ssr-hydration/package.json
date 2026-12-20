@@ -1,0 +1,7 @@
+{
+  "name": "@vayu-ui/example-ssr-hydration",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node check.mjs" },
+  "devDependencies": { "vayu-ui": "workspace:*" }
+}

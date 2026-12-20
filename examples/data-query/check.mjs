@@ -1,0 +1,11 @@
+import { setupDom } from "../../tests/helpers/dom.js";
+console.assert = (c, m) => { if (!c) throw new Error(m || "assertion failed"); };
+setupDom();
+document.body.innerHTML = '<div id="app"></div>';
+await import("./src/main.js");
+await new Promise((r) => setTimeout(r, 60));
+console.assert(document.body.textContent.includes("Ada"), document.body.innerHTML);
+[...document.querySelectorAll("button")].find((b) => b.textContent.includes("Add")).click();
+await new Promise((r) => setTimeout(r, 80));
+console.assert(document.body.textContent.includes("Sujit"), document.body.innerHTML);
+console.log("data-query OK");

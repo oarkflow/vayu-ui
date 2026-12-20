@@ -1,0 +1,3 @@
+/* The styled kit: ready-made, zero-specificity styles for every vayu-ui component.
+   Scoped to <KitProvider>; override anything with className or by redefining --vk-* tokens. */
+@import "vayu-ui/kit.css";

@@ -1,0 +1,14 @@
+import { setupDom, tick } from "../../tests/helpers/dom.js";
+console.assert = (c, m) => { if (!c) throw new Error(m || "assertion failed"); };
+setupDom();
+document.body.innerHTML = '<div id="app"></div>';
+const { router } = await import("./src/main.js");
+await tick();
+console.assert(document.body.textContent.includes("Home"), document.body.innerHTML);
+await router.navigate("/users/42");
+await tick();
+console.assert(document.body.textContent.includes("User 42"), document.body.innerHTML);
+await router.navigate("/nope");
+await tick();
+console.assert(document.body.textContent.includes("404"), document.body.innerHTML);
+console.log("router-app OK");

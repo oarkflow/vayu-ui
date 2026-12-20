@@ -1,0 +1,7 @@
+{
+  "name": "@vayu-ui/example-todo-store-forms",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node check.mjs" },
+  "devDependencies": { "vayu-ui": "workspace:*" }
+}

@@ -1,0 +1,53 @@
+# Production readiness
+
+The release checks target the framework, its packaged API and the playground.
+Use application-specific tests for the user journeys and deployment environment
+your product depends on.
+
+| Area | Coverage in this repository | Remaining work for broader coverage |
+| --- | --- | --- |
+| DOM and lifecycle | Keyed row replacement, cleanup, cancelled mounts, stale promises, hydration fallback, ARIA state | Long-running memory profiles and complex hydration mismatch recovery |
+| Routing | Initial guards, loader cancellation, lazy imports, retry views, history paths and nested navigation | Back/forward guard edge cases across browser engines |
+| Data and SSR | Query deduplication, cancellation, cache snapshots, concurrent renders, streaming shell and Node disconnect cleanup | Sustained concurrent traffic, slow upstream services and deployment proxy buffering |
+| SVG icons | Every export checked and server-rendered, individual browser interactions, SSR root claiming and SVG reference IDs | Visual regression testing across all families and themes |
+| Tooling | Strict TypeScript consumers, HMR, example apps, packaged exports and CLI, Chrome smoke tests of both output modes | Firefox, WebKit, mobile and assistive technology coverage |
+| Public API | Typed signal tuples, read-only derived values, query results, route params, icon components, native HTML/SVG JSX attributes, and typed Button/Toggle/Progress/Separator/Avatar/TextField/DatePicker props | Component-specific types for the remaining compound widgets and stricter route/server option types |
+
+## Release checks
+
+Use the pinned pnpm version and the workspace lockfile. CI runs on Node 22
+and 24. The Chrome check uses Node 22 and accepts a `CHROME_BIN` path.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm test:examples
+pnpm test:browser
+pnpm pack:check
+pnpm build
+```
+
+The size report is informational. No raw, gzip or Brotli size threshold
+blocks a build or publication. The package check creates a temporary archive,
+imports every public module and typechecks a standalone TypeScript consumer.
+It does not publish the package.
+
+## Application integration
+
+- Mount an explicit `pending` view and `errorFallback={(error, retry) => ...}`
+  on `Router` for route loaders. A failed client-side lazy import can also be
+  retried. Route changes abort superseded loaders, so pass their signal to
+  upstream fetch calls.
+- Create stores and queries during synchronous component setup. Each SSR
+  render has a separate scope. Values created at module level and explicitly
+  shared clients remain shared. Across an `await`, retain explicit references
+  to request-specific state.
+- Use a fresh `QueryClient` per request for explicit prefetching. Serialize only
+  data intended for the browser with `serializeState(client.dehydrate())`.
+  Restore it using `client.hydrate(snapshot)` before mounting and choose a
+  suitable `staleTime`. Use `cancelQueries(["users"])` to abort matching queries.
+- Compile server and client templates with hydration enabled and monitor
+  `dispose.mismatches`. Verify real deployments flush streamed HTML before
+  slow children resolve.
+- Test the chosen base path, asset URLs and refresh behavior on the target host.
+  Keep older hashed chunks available during a rollout for clients with open tabs.

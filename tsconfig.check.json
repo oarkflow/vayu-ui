@@ -1,0 +1,15 @@
+{
+  "extends": "./playground/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "vayu-ui": ["dist/index.d.ts"],
+      "vayu-ui/*": ["dist/*"],
+      "@/*": ["playground/src/*"],
+      "~/*": ["playground/src/*"]
+    }
+  },
+  "include": ["playground/src", "tests/types.ts", "tests/jsx-types.tsx"]
+}

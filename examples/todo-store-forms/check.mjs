@@ -1,0 +1,15 @@
+import { setupDom, tick } from "../../tests/helpers/dom.js";
+console.assert = (c, m) => { if (!c) throw new Error(m || "assertion failed"); };
+setupDom();
+document.body.innerHTML = '<div id="app"></div>';
+await import("./src/main.js");
+await tick();
+console.assert(document.body.textContent.includes("Learn Vayu UI"), document.body.innerHTML);
+const input = document.querySelector("input:not([type=checkbox])");
+input.value = "Ship it";
+input.dispatchEvent(new window.Event("input", { bubbles: true }));
+document.querySelector("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+await tick();
+console.assert(document.body.textContent.includes("Ship it"), document.body.innerHTML);
+console.assert(document.body.textContent.includes("2 remaining"), document.body.innerHTML);
+console.log("todo-store-forms OK");

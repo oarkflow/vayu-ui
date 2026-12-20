@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-19",
+  "machine": "Apple M2 Pro x10, Node v22.23.5, happy-dom 21.0.4",
+  "versions": {
+    "vayu": "2.1.1",
+    "react": "19.3.1",
+    "solid": "2.0.5",
+    "lithe": "1.1.9",
+    "vue": "3.5.48",
+    "svelte": "5.61.1"
+  },
+  "sizes": {
+    "vayu": {
+      "raw": 13828,
+      "gzip": 5523,
+      "brotli": 5024
+    },
+    "react": {
+      "raw": 224189,
+      "gzip": 69639,
+      "brotli": 59954
+    },
+    "solid": {
+      "raw": 54733,
+      "gzip": 21690,
+      "brotli": 19841
+    },
+    "lithe": {
+      "raw": 40495,
+      "gzip": 13002,
+      "brotli": 11694
+    },
+    "vue": {
+      "raw": 68745,
+      "gzip": 27268,
+      "brotli": 24758
+    },
+    "svelte": {
+      "raw": 68617,
+      "gzip": 25867,
+      "brotli": 23242
+    },
+    "vayu-counter": {
+      "raw": 7766,
+      "gzip": 3055,
+      "brotli": 2743
+    },
+    "react-counter": {
+      "raw": 222868,
+      "gzip": 68989,
+      "brotli": 59382
+    },
+    "solid-counter": {
+      "raw": 48637,
+      "gzip": 19220,
+      "brotli": 17556
+    },
+    "lithe-counter": {
+      "raw": 22273,
+      "gzip": 7586,
+      "brotli": 6840
+    },
+    "vue-counter": {
+      "raw": 67416,
+      "gzip": 26664,
+      "brotli": 24258
+    },
+    "svelte-counter": {
+      "raw": 58914,
+      "gzip": 22012,
+      "brotli": 19865
+    }
+  },
+  "ops": {
+    "vayu": {
+      "create1000": 57.6,
+      "update": 3,
+      "swap": 2.6,
+      "select": 2.4,
+      "clear": 9.4,
+      "create10000": 778.8
+    },
+    "lithe": {
+      "create1000": 50.9,
+      "update": 7,
+      "swap": 2.4,
+      "select": 2.4,
+      "clear": 9.3,
+      "create10000": 687.1
+    },
+    "solid": {
+      "create1000": 49.5,
+      "update": 7.5,
+      "swap": 2.5,
+      "select": 2.4,
+      "clear": 8.8,
+      "create10000": 546.3
+    },
+    "svelte": {
+      "create1000": 41.4,
+      "update": 5,
+      "swap": 4.1,
+      "select": 2.4,
+      "clear": 7.9,
+      "create10000": 708
+    },
+    "vue": {
+      "create1000": 42.6,
+      "update": 4,
+      "swap": 3.8,
+      "select": 2.4,
+      "clear": 7.2,
+      "create10000": 497.9
+    },
+    "react": {
+      "create1000": 46.7,
+      "update": 3.3,
+      "swap": 21.5,
+      "select": 2.4,
+      "clear": 15.9,
+      "create10000": 633.5
+    }
+  }
+}

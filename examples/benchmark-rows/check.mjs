@@ -1,0 +1,17 @@
+import { setupDom, tick } from "../../tests/helpers/dom.js";
+console.assert = (c, m) => { if (!c) throw new Error(m || "assertion failed"); };
+setupDom();
+document.body.innerHTML = '<div id="app"></div>';
+await import("./src/main.js");
+const t0 = performance.now();
+document.querySelector("#run").click();
+await tick();
+const created = document.querySelectorAll("tr").length;
+console.assert(created === 1000, `rows=${created}`);
+document.querySelector("#update").click();
+await tick();
+console.assert(document.body.textContent.includes("!!!"), "update applied");
+document.querySelector("#clear").click();
+await tick();
+console.assert(document.querySelectorAll("tr").length === 0, "cleared");
+console.log(`benchmark-rows OK (create 1000 in ${(performance.now() - t0).toFixed(1)}ms incl. update/clear, happy-dom)`);
