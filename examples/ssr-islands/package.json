@@ -1,7 +1,7 @@
 {
-  "name": "@vayu-ui/example-ssr-islands",
+  "name": "@vayu/example-ssr-islands",
   "private": true,
   "type": "module",
   "scripts": { "test": "node check.mjs" },
-  "devDependencies": { "vayu-ui": "workspace:*" }
+  "devDependencies": { "vayu": "workspace:*" }
 }

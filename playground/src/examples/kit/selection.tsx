@@ -1,4 +1,4 @@
-import { useState, Select, SelectTrigger, SelectValue, SelectContent, SelectOption, SelectGroup, SelectLabel, Combobox, MultiSelect } from "vayu-ui";
+import { useState, Select, SelectTrigger, SelectValue, SelectContent, SelectOption, SelectGroup, SelectLabel, Combobox, MultiSelect } from "vayu";
 import { Demo } from "../ui/shared";
 
 const FRAMEWORKS = [

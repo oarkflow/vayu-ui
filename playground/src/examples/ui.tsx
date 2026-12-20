@@ -1,4 +1,4 @@
-import { UIProvider, Tabs, TabsList, Tab, TabsPanel, Toaster } from "vayu-ui";
+import { UIProvider, Tabs, TabsList, Tab, TabsPanel, Toaster } from "vayu";
 import { uiTheme, toaster } from "./ui/theme";
 import { ButtonsDemo } from "./ui/buttons";
 import { ControlsDemo } from "./ui/controls";

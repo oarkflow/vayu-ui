@@ -1,5 +1,5 @@
 // ESLint plugin for Vayu UI (flat config):
-//   import vayu from "vayu-ui/eslint-plugin";
+//   import vayu from "vayu/eslint-plugin";
 //   export default [vayu.configs.recommended];
 //
 // Rules target the mistakes that fine-grained reactivity makes easy:
@@ -69,8 +69,8 @@ const noUnsafeInnerHtml = {
 const noReactImports = {
   meta: {
     type: "suggestion",
-    docs: { description: "Disallow importing react/react-dom; use the equivalent vayu-ui exports." },
-    messages: { react: "Import from \"vayu-ui\" instead of \"{{source}}\"." },
+    docs: { description: "Disallow importing react/react-dom; use the equivalent vayu exports." },
+    messages: { react: "Import from \"vayu\" instead of \"{{source}}\"." },
     schema: [],
   },
   create(context: Context) {
@@ -91,7 +91,7 @@ const rules = {
   "no-react-imports": noReactImports,
 };
 
-const plugin: any = { meta: { name: "vayu-ui", version: "1" }, rules, configs: {} };
+const plugin: any = { meta: { name: "vayu", version: "1" }, rules, configs: {} };
 plugin.configs.recommended = {
   name: "vayu/recommended",
   plugins: { vayu: plugin },

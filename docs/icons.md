@@ -3,16 +3,16 @@
 Vayu ships **50,939 components in 31 families** generated from
 [react-icons 5.7.0](https://www.npmjs.com/package/react-icons/v/5.7.0).
 Keep the upstream component name and change the import prefix from
-`react-icons/` to `vayu-ui/icons/`. The SVG components run in Vayu without
+`react-icons/` to `vayu/icons/`. The SVG components run in Vayu without
 React, an icon font, or requests to an external icon service.
-Use the dedicated `vayu-ui/reactive`, `vayu-ui/dom`, and icon family entry
+Use the dedicated `vayu/reactive`, `vayu/dom`, and icon family entry
 points in examples and applications so imports stay focused.
 
 ```tsx
-import { signal } from "vayu-ui/reactive";
-import { FiSearch, FiX } from "vayu-ui/icons/fi";
-import { FaGithub } from "vayu-ui/icons/fa6";
-import { MdHome } from "vayu-ui/icons/md";
+import { signal } from "vayu/reactive";
+import { FiSearch, FiX } from "vayu/icons/fi";
+import { FaGithub } from "vayu/icons/fa6";
+import { MdHome } from "vayu/icons/md";
 
 function Toolbar() {
   const size = signal(20);
@@ -53,8 +53,8 @@ Both Font Awesome families export `FaGithub`. The pack path selects the version.
 ## Shared defaults and custom icons
 
 ```tsx
-import { IconContext, createIcon } from "vayu-ui/icons";
-import { FiMail } from "vayu-ui/icons/fi";
+import { IconContext, createIcon } from "vayu/icons";
+import { FiMail } from "vayu/icons/fi";
 
 const Dot = createIcon({
   tag: "svg", attr: { viewBox: "0 0 8 8" },
@@ -81,7 +81,7 @@ Use named imports for fixed icons. Bundlers can remove unused exports.
 For a picker that needs the whole collection, use the catalog entry point.
 
 ```ts
-import { IconsManifest, iconCount, iconNames, loadIcon, loadIconPack } from "vayu-ui/icons/catalog";
+import { IconsManifest, iconCount, iconNames, loadIcon, loadIconPack } from "vayu/icons/catalog";
 
 const search = await loadIcon("fi", "FiSearch");
 const feather = await loadIconPack("fi");

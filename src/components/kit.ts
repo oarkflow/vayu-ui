@@ -1,4 +1,4 @@
-// KitProvider: scopes the styled kit (vayu-ui/kit.css) to a subtree and applies theme tokens.
+// KitProvider: scopes the styled kit (vayu/kit.css) to a subtree and applies theme tokens.
 //
 //   <KitProvider theme="system" radius="0.75rem" accent="#7c3aed">…app…</KitProvider>
 //

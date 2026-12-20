@@ -1,4 +1,4 @@
-import { useState, UIProvider, Button as UIButton, Toggle, Separator, Tabs, TabsList, Tab, TabsPanel, variants, cn } from "vayu-ui";
+import { useState, UIProvider, Button as UIButton, Toggle, Separator, Tabs, TabsList, Tab, TabsPanel, variants, cn } from "vayu";
 import { Demo, Code, row } from "./shared";
 
 const VARIANTS = ["solid", "outline", "ghost", "danger"];

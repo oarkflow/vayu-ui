@@ -1,7 +1,7 @@
 {
-  "name": "@vayu-ui/example-counter",
+  "name": "@vayu/example-counter",
   "private": true,
   "type": "module",
   "scripts": { "test": "node check.mjs" },
-  "devDependencies": { "vayu-ui": "workspace:*" }
+  "devDependencies": { "vayu": "workspace:*" }
 }

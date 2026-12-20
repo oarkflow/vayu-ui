@@ -1,4 +1,4 @@
-import { useState, For, Show, type ReactNode } from "vayu-ui";
+import { useState, For, Show, type ReactNode } from "vayu";
 import { Button } from "@/components";
 
 function StressLeaf(props: { id: number; pulse: () => number }) {

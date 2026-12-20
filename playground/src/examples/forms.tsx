@@ -1,4 +1,4 @@
-import { useState, Show, For, Controller, useForm, useFieldArray } from "vayu-ui";
+import { useState, Show, For, Controller, useForm, useFieldArray } from "vayu";
 import { Button } from "@/components";
 
 export function FormsExample() {

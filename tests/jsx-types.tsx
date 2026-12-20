@@ -1,4 +1,4 @@
-import { Button, DatePicker, createSignal } from "vayu-ui";
+import { Button, DatePicker, createSignal } from "vayu";
 
 declare global {
   namespace JSX {

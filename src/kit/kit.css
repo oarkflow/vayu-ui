@@ -1,6 +1,6 @@
 /* Vayu UI kit — ready-made styles for every headless component.
  *
- *   @import "vayu-ui/kit.css";            (in your app CSS; resolved by vayu-ui dev/build)
+ *   @import "vayu/kit.css";            (in your app CSS; resolved by vayu dev/build)
  *   <KitProvider theme="system"> … </KitProvider>
  *
  * Everything is scoped to [data-vayu-kit], lives in the `vayu-kit` cascade layer (above the preflight's

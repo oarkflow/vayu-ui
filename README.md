@@ -11,7 +11,7 @@ straight in JSX and only that text node updates. TSX compiles to cached
 `<template>` clones plus direct bindings.
 
 ```tsx
-import { useState, useMemo, createApp, type ReactNode } from "vayu-ui";
+import { useState, useMemo, createApp, type ReactNode } from "vayu";
 
 function Card(props: { title: string; children?: ReactNode }) {
   return (
@@ -48,8 +48,8 @@ Use any of the 50,939 icons in 31 families from the pinned `react-icons` catalog
 They render as native Vayu SVGs with no React runtime.
 
 ```tsx
-import { FiSearch } from "vayu-ui/icons/fi";
-import { FaGithub } from "vayu-ui/icons/fa6";
+import { FiSearch } from "vayu/icons/fi";
+import { FaGithub } from "vayu/icons/fa6";
 
 <button aria-label="Search"><FiSearch size={20} /></button>
 ```
@@ -75,20 +75,20 @@ run `pnpm bench:size` to measure the current checkout.
 ## Install / create
 
 ```bash
-pnpm create vayu-ui my-app   # or: npx vayu-ui create my-app
-pnpm create vayu-ui my-app --pwa  # manifest, install icons, offline shell
+pnpm dlx vayu create my-app
+pnpm dlx vayu create my-app --pwa  # manifest, install icons, offline shell
 cd my-app
 pnpm install
 pnpm dev        # dev server with component HMR
 pnpm build      # optimized production build: tree-shaken, minified, code-split, content-hashed JS + one CSS file
                 # (--no-bundle for plain unbundled ESM + import map)
-pnpm exec vayu-ui build --single-file --root . # one tree-shaken JS bundle + one CSS file
+pnpm exec vayu build --single-file --root . # one tree-shaken JS bundle + one CSS file
 pnpm preview    # serve dist/
 ```
 
 Dev and preview bind to `127.0.0.1` by default. Set `--host 0.0.0.0` to expose
 either server to the network; the CLI prints a warning when using a non-loopback
-host. `vayu-ui create <directory>` protects existing scaffold files; pass
+host. `vayu create <directory>` protects existing scaffold files; pass
 `--force` only when you want those files replaced.
 
 ## Import aliases
@@ -128,10 +128,10 @@ import {
   createQuery, createMutation,          // data
   createForm, validators,               // forms
   renderToString, Island,               // server
-} from "vayu-ui";
+} from "vayu";
 ```
 
-Subpath imports (`vayu-ui/router` etc.) still work if you prefer them.
+Subpath imports (`vayu/router` etc.) still work if you prefer them.
 Load the build-time compiler in Node scripts via
 `await loadCompiler()` — app code never imports it. If you bundle with
 esbuild/Vite/webpack, externalize `node:*` and `typescript` (Node-only
@@ -139,7 +139,7 @@ dynamic imports behind `prerender`/`loadCompiler`); the default CLI build alread
 
 ## What's included
 
-- **Core** (`vayu-ui`): `signal`, `computed`, `createEffect`, `batch`,
+- **Core** (`vayu`): `signal`, `computed`, `createEffect`, `batch`,
   `startTransition`, context, ownership/disposal, `Show`/`Switch`/`For`
   (keyed, minimal-move LIS, fragment-batched insertion)/`Index`/`Portal`/
   `ErrorBoundary`/`Suspense`/`Dynamic`, hyperscript `h()` and JSX runtime.
@@ -159,7 +159,7 @@ dynamic imports behind `prerender`/`loadCompiler`); the default CLI build alread
   `Controller`, `useFieldArray`, `FormProvider`, resolver support; plus the
   original `createForm` field signals.
 - **Components**: headless, accessible, variant/config driven, `className` on everything; calendar, date/time/range pickers,
-  slider, combobox and multi-select included, plus an optional styled kit (`vayu-ui/kit.css`)
+  slider, combobox and multi-select included, plus an optional styled kit (`vayu/kit.css`)
   (shadcn/ui style, with conflict-aware class merging). See [docs/components.md](docs/components.md).
 - **Utility CSS**: Tailwind-like, zero dependencies. Write
   `class="px-4 py-2 bg-blue-600 hover:bg-blue-700 md:flex dark:bg-slate-900"`
@@ -221,7 +221,7 @@ pnpm release      # guided publish: login/version checks, pack preview, confirm,
 ## Known limits
 
 - Node-claiming hydration requires compiling both bundles with
-  `{ hydrate: true }` (CLI: `vayu-ui build --hydrate`). Components authored
+  `{ hydrate: true }` (CLI: `vayu build --hydrate`). Components authored
   with `h()`/jsx-runtime without compiler markers fall back to takeover;
   mismatches are counted on `dispose.mismatches` and fall back per-node.
 - Resumability covers serialized actions and island props, not full

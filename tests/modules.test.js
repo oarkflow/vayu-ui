@@ -140,9 +140,9 @@ test("cli: create + build produces runnable dist", async () => {
   await createApp(dir, "demo");
   assert.ok(fs.existsSync(path.join(dir, "src/App.tsx")));
   const scaffoldPkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
-  assert.equal(scaffoldPkg.scripts.dev, "vayu-ui dev");
-  assert.equal(scaffoldPkg.scripts.build, "vayu-ui build");
-  assert.equal(scaffoldPkg.scripts.preview, "vayu-ui preview");
+  assert.equal(scaffoldPkg.scripts.dev, "vayu dev");
+  assert.equal(scaffoldPkg.scripts.build, "vayu build");
+  assert.equal(scaffoldPkg.scripts.preview, "vayu preview");
   const rootPkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(rootPkg.scripts.dev, /--root playground/);
   assert.match(rootPkg.scripts.build, /--root playground --hydrate/);
@@ -171,8 +171,8 @@ test("single main entry exports the whole API", async () => {
   }
   const { compile } = await v.loadCompiler();
   const { code } = compile("export default function App(){ return <main>hi</main>; }");
-  assert.match(code, /from "vayu-ui"/, "compiled output imports main entry only");
-  assert.doesNotMatch(code, /vayu-ui\//, "no subpath imports in compiled output");
+  assert.match(code, /from "vayu"/, "compiled output imports main entry only");
+  assert.doesNotMatch(code, /vayu\//, "no subpath imports in compiled output");
 });
 
 test("React-like composable components with hooks", async () => {

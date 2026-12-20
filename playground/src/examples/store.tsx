@@ -1,4 +1,4 @@
-import { useState, For, defineStore, cx } from "vayu-ui";
+import { useState, For, defineStore, cx } from "vayu";
 import { Button } from "@/components";
 
 const useTodos = defineStore("playground-todos", {

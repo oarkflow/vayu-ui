@@ -10,7 +10,7 @@ import { setupDom } from "./helpers/dom.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url)) + "/..";
 const src = `
-import { signal, Show, For } from "vayu-ui";
+import { signal, Show, For } from "vayu";
 function Row(props) { return <li class="row">{props.label}</li>; }
 export default function App() {
   const count = signal(0);
@@ -32,9 +32,9 @@ const opts = {
   domImport: `${root}/dist/dom.js`,
 };
 fs.writeFileSync(path.join(dir, "server.mjs"),
-  compile(src, { ...opts, target: "server" }).code.replaceAll('"vayu-ui"', `"${root}/dist/index.js"`));
+  compile(src, { ...opts, target: "server" }).code.replaceAll('"vayu"', `"${root}/dist/index.js"`));
 fs.writeFileSync(path.join(dir, "client.mjs"),
-  compile(src, opts).code.replaceAll('"vayu-ui"', `"${root}/dist/index.js"`));
+  compile(src, opts).code.replaceAll('"vayu"', `"${root}/dist/index.js"`));
 
 // SSR must run with no DOM present, like a real server.
 const ServerApp = (await import(path.join(dir, "server.mjs"))).default;

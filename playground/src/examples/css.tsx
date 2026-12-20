@@ -1,4 +1,4 @@
-import { For, Switch, Match, cx } from "vayu-ui";
+import { For, Switch, Match, cx } from "vayu";
 import { Button } from "@/components";
 
 const swatches = [

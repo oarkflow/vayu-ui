@@ -19,7 +19,7 @@ const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, "package.json"), "utf8"));
 const clientModules = Object.fromEntries(Object.entries(pkg.exports)
   .filter(([key, target]) => typeof target === "object" && !["./compiler", "./eslint-plugin"].includes(key))
-  .map(([key, target]: [string, any]) => ["vayu-ui" + key.slice(1), target.default.slice(2)]));
+  .map(([key, target]: [string, any]) => ["vayu" + key.slice(1), target.default.slice(2)]));
 
 const MIME: Record<string, string> = {
   ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -192,11 +192,11 @@ function applyBase(html: string, base: string) {
 }
 
 /**
- * Inline `@import "vayu-ui/<file>.css";` (also url(...) form) from the package's string exports, e.g. the styled kit:
- * `@import "vayu-ui/kit.css";`. Other imports are left for the browser/bundler.
+ * Inline `@import "vayu/<file>.css";` (also url(...) form) from the package's string exports, e.g. the styled kit:
+ * `@import "vayu/kit.css";`. Other imports are left for the browser/bundler.
  */
 export function inlinePackageCss(css: string): string {
-  return css.replace(/@import\s+(?:url\(\s*)?["']vayu-ui\/([^"']+\.css)["']\s*\)?\s*;/g, (all, rel: string) => {
+  return css.replace(/@import\s+(?:url\(\s*)?["']vayu\/([^"']+\.css)["']\s*\)?\s*;/g, (all, rel: string) => {
     const target = (pkg.exports as any)["./" + rel];
     if (typeof target !== "string") return all;
     const file = path.join(PKG_ROOT, target);
@@ -214,7 +214,7 @@ async function loadCompiler() {
   try {
     return await import("../compiler/index.js");
   } catch {
-    console.error("vayu-ui: compiling TSX requires the `typescript` package. Run: pnpm add -D typescript");
+    console.error("vayu: compiling TSX requires the `typescript` package. Run: pnpm add -D typescript");
     process.exit(1);
   }
 }
@@ -321,8 +321,8 @@ export async function createApp(dir: any, name = path.basename(dir), { force = f
     }, null, 2) + "\n",
     "package.json": JSON.stringify({
       name, version: "0.1.0", private: true, type: "module",
-      scripts: { dev: "vayu-ui dev", build: "vayu-ui build", "build:hydrate": "vayu-ui build --hydrate", preview: "vayu-ui preview" },
-      dependencies: { "vayu-ui": "^" + pkg.version },
+      scripts: { dev: "vayu dev", build: "vayu build", "build:hydrate": "vayu build --hydrate", preview: "vayu preview" },
+      dependencies: { "vayu": "^" + pkg.version },
       devDependencies: { typescript: "^5.9.0", esbuild: "^0.28.0" },
     }, null, 2) + "\n",
     "index.html": `<!doctype html>
@@ -333,13 +333,13 @@ ${pwa ? '<meta name="theme-color" content="#101828"><link rel="icon" href="/vayu
 <body><div id="app"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
 `,
-    "src/main.tsx": `import { createApp } from "vayu-ui";
+    "src/main.tsx": `import { createApp } from "vayu";
 import App from "./App";
 
 createApp(App).mount(document.getElementById("app")!);
 ${pwa ? '\nif ("serviceWorker" in navigator && import.meta.env.PROD) {\n  window.addEventListener("load", () => {\n    const base = import.meta.env.BASE_URL;\n    void navigator.serviceWorker.register(new URL("sw.js", new URL(base, location.origin)), { scope: base })\n      .catch((error) => console.error("Vayu offline support could not start:", error));\n  });\n}\n' : ""}
 `,
-    "src/App.tsx": `import { signal, computed } from "vayu-ui";
+    "src/App.tsx": `import { signal, computed } from "vayu";
 
 export default function App() {
   const count = signal(0, { name: "count" });
@@ -357,7 +357,7 @@ export default function App() {
     "tsconfig.json": JSON.stringify({
       compilerOptions: {
         target: "ES2022", module: "ESNext", moduleResolution: "bundler",
-        jsx: "react-jsx", jsxImportSource: "vayu-ui", strict: true, skipLibCheck: true,
+        jsx: "react-jsx", jsxImportSource: "vayu", strict: true, skipLibCheck: true,
         baseUrl: ".", paths: { "@/*": ["src/*"], "~/*": ["src/*"] },
       },
       include: ["src"],
@@ -715,10 +715,10 @@ export async function buildApp(options: any = {}) {
         if (result.diagnostics.length) throw new Error(rel + "\n" + result.diagnostics.join("\n"));
         const code = applyEnv(rewriteModuleSpecifiers(result.code, full, root, aliases, "build", stage), env);
         // Native ESM needs each referenced pack. The dynamic catalog can load any of them.
-        if (code.includes("vayu-ui/icons/")) {
-          const imports = code.matchAll(/["'`]vayu-ui\/icons\/([a-z0-9]+)["'`]/g);
+        if (code.includes("vayu/icons/")) {
+          const imports = code.matchAll(/["'`]vayu\/icons\/([a-z0-9]+)["'`]/g);
           for (const [, id] of imports) iconFiles.add(id + ".js");
-          if (iconFiles.has("catalog.js") || code.includes("vayu-ui/icons/$")) allPacks = true;
+          if (iconFiles.has("catalog.js") || code.includes("vayu/icons/$")) allPacks = true;
         }
         const out = path.join(stage, rel.replace(/\.(tsx|jsx|ts)$/, ".js"));
         fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -738,7 +738,7 @@ export async function buildApp(options: any = {}) {
   };
   if (fs.existsSync(srcDir)) walk(srcDir);
   if (bundle && singleFile && allPacks) {
-    throw new Error("--single-file cannot include vayu-ui/icons/catalog because that would bundle every icon family. Use named icon imports or the default code-split build.");
+    throw new Error("--single-file cannot include vayu/icons/catalog because that would bundle every icon family. Use named icon imports or the default code-split build.");
   }
   // public/ is copied verbatim to the output root (favicon, robots.txt, ...).
   const publicDir = paths.publicDir;
@@ -942,7 +942,7 @@ export async function main(argv = process.argv.slice(2)) {
   const root = rootFlag >= 0 ? path.resolve(argv[rootFlag + 1]) : process.cwd();
   switch (command) {
     case "create":
-      if (!arg) { console.error("Usage: vayu-ui create <directory> [--force]"); process.exit(1); }
+      if (!arg) { console.error("Usage: vayu create <directory> [--force]"); process.exit(1); }
       await createApp(path.resolve(arg), undefined, { force: argv.includes("--force"), pwa: argv.includes("--pwa") });
       break;
     case "dev":
@@ -969,15 +969,15 @@ export async function main(argv = process.argv.slice(2)) {
       await previewServer({ root, ...(port !== undefined ? { port } : {}), ...(flagValue(argv, "--host") ? { host: flagValue(argv, "--host") } : {}), ...(flagValue(argv, "--base") ? { base: flagValue(argv, "--base") } : {}), ...(flagValue(argv, "--out-dir") ? { outDir: flagValue(argv, "--out-dir") } : {}) });
       break;
     case "--version": case "-v":
-      console.log("vayu-ui " + pkg.version);
+      console.log("vayu " + pkg.version);
       break;
     default:
       console.log(`Vayu UI ${pkg.version}
 
 Usage:
-  vayu-ui create <directory> [--force] [--pwa]   Scaffold a new app (refuses to overwrite existing files)
-  vayu-ui dev [--port 5173] [--host 127.0.0.1] [--root dir]  Dev server with component HMR
-  vayu-ui build [--single-file | --no-bundle] [--chunking split|single|none] [--hydrate] [--base /sub/] [--out-dir dir] [--public-dir dir] [--src-dir dir] [--entry file] [--sourcemap] [--compress] [--mode m] [--root dir]
-  vayu-ui preview [--port 4173] [--host 127.0.0.1] [--base /sub/] [--out-dir dir] [--root dir]  Serve the configured output (immutable caching for hashed files, br/gzip)`);
+  vayu create <directory> [--force] [--pwa]   Scaffold a new app (refuses to overwrite existing files)
+  vayu dev [--port 5173] [--host 127.0.0.1] [--root dir]  Dev server with component HMR
+  vayu build [--single-file | --no-bundle] [--chunking split|single|none] [--hydrate] [--base /sub/] [--out-dir dir] [--public-dir dir] [--src-dir dir] [--entry file] [--sourcemap] [--compress] [--mode m] [--root dir]
+  vayu preview [--port 4173] [--host 127.0.0.1] [--base /sub/] [--out-dir dir] [--root dir]  Serve the configured output (immutable caching for hashed files, br/gzip)`);
   }
 }

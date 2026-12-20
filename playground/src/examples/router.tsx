@@ -1,4 +1,4 @@
-import { createRouter, Router, Link, useParams } from "vayu-ui";
+import { createRouter, Router, Link, useParams } from "vayu";
 
 function RouterHome() {
   return <p class="text-sm">Home route at /router. Pick a user — watch the URL change:</p>;

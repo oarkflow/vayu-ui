@@ -1,4 +1,4 @@
-import type { ReactNode } from "vayu-ui";
+import type { ReactNode } from "vayu";
 
 export function Demo(props: { title: string; note?: ReactNode; children?: ReactNode }) {
   return (

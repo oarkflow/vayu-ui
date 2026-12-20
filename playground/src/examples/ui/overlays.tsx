@@ -4,7 +4,7 @@ import {
   Menu, MenuTrigger, MenuContent, MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuLabel, MenuSeparator,
   Select, SelectTrigger, SelectValue, SelectContent, SelectOption, SelectGroup, SelectLabel,
   TextField, FieldLabel, FieldInput, Button as UIButton,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "./shared";
 import { toaster } from "./theme";
 

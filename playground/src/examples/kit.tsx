@@ -1,4 +1,4 @@
-import { useState, KitProvider, Tabs, TabsList, Tab, TabsPanel, RadioGroup, Radio, Slider, Button } from "vayu-ui";
+import { useState, KitProvider, Tabs, TabsList, Tab, TabsPanel, RadioGroup, Radio, Slider, Button } from "vayu";
 import { InputsKit } from "./kit/inputs";
 import { PickersKit } from "./kit/pickers";
 import { SelectionKit } from "./kit/selection";
@@ -7,7 +7,7 @@ import { OverlaysKit } from "./kit/overlays";
 const ACCENTS: Array<[string, string]> = [["Blue", "#2563eb"], ["Violet", "#7c3aed"], ["Emerald", "#059669"], ["Rose", "#e11d48"], ["Amber", "#d97706"]];
 
 /**
- * The styled kit: no theme object, no utility classes — just <KitProvider> and `@import "vayu-ui/kit.css"`.
+ * The styled kit: no theme object, no utility classes — just <KitProvider> and `@import "vayu/kit.css"`.
  * The toolbar changes only design tokens (theme, accent, radius); every component follows.
  */
 export function KitExample() {

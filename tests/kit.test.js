@@ -71,20 +71,20 @@ test("KitProvider: scoped wrapper, theme/system, accent + radius tokens, portals
   assert.match($("[data-vayu-kit]", light.host).getAttribute("style"), /--vk-primary-fg:\s*#0f172a/, "dark text on a light accent");
 });
 
-test("cli: @import \"vayu-ui/kit.css\" is inlined; unknown imports are left alone", () => {
-  const out = inlinePackageCss('@import "vayu-ui/kit.css";\n.mine{color:red}\n@import "other.css";\n@import url("vayu-ui/nope.css");');
+test("cli: @import \"vayu/kit.css\" is inlined; unknown imports are left alone", () => {
+  const out = inlinePackageCss('@import "vayu/kit.css";\n.mine{color:red}\n@import "other.css";\n@import url("vayu/nope.css");');
   assert.ok(out.includes("--vk-primary"), "kit inlined");
   assert.ok(out.includes(".mine{color:red}"));
   assert.ok(out.includes('@import "other.css";'));
-  assert.ok(out.includes('@import url("vayu-ui/nope.css");'), "unknown package file untouched");
-  assert.ok(!out.replace(/\/\*[\s\S]*?\*\//g, "").includes('@import "vayu-ui/kit.css"'), "the import statement is replaced (comments aside)");
+  assert.ok(out.includes('@import url("vayu/nope.css");'), "unknown package file untouched");
+  assert.ok(!out.replace(/\/\*[\s\S]*?\*\//g, "").includes('@import "vayu/kit.css"'), "the import statement is replaced (comments aside)");
   assert.equal(inlinePackageCss("a{b:c}"), "a{b:c}");
 });
 
 test("cli: a built app that imports the kit ships it in the single stylesheet", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vayu-kit-"));
   await createApp(dir, "demo");
-  fs.writeFileSync(path.join(dir, "src/app.css"), '@import "vayu-ui/kit.css";\n.mine{color:red}\n');
+  fs.writeFileSync(path.join(dir, "src/app.css"), '@import "vayu/kit.css";\n.mine{color:red}\n');
   fs.writeFileSync(path.join(dir, "index.html"), fs.readFileSync(path.join(dir, "index.html"), "utf8").replace("</head>", '<link rel="stylesheet" href="/src/app.css"></head>'));
   await buildApp({ root: dir });
   const css = fs.readdirSync(path.join(dir, "dist/assets")).filter(f => f.endsWith(".css"));

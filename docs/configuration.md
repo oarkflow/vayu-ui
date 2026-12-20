@@ -61,8 +61,8 @@ and `server.previewPort` set the defaults; CLI flags override them.
 CLI flags override configuration where available:
 
 ```sh
-vayu-ui build --out-dir release --base /console/ --chunking split --hydrate
-vayu-ui preview --out-dir release --base /console/
+vayu build --out-dir release --base /console/ --chunking split --hydrate
+vayu preview --out-dir release --base /console/
 ```
 
 Use `pnpm build -- --out-dir release` when invoking the CLI through a package

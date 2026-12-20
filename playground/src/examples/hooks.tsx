@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, useReducer, useContext, Show } from "vayu-ui";
+import { useState, useMemo, useEffect, useRef, useReducer, useContext, Show } from "vayu";
 import { Button } from "@/components";
 import { Theme } from "@/components/Theme";
 

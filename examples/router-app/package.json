@@ -1,7 +1,7 @@
 {
-  "name": "@vayu-ui/example-router-app",
+  "name": "@vayu/example-router-app",
   "private": true,
   "type": "module",
   "scripts": { "test": "node check.mjs" },
-  "devDependencies": { "vayu-ui": "workspace:*" }
+  "devDependencies": { "vayu": "workspace:*" }
 }

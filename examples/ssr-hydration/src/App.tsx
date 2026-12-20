@@ -1,4 +1,4 @@
-import { signal } from "vayu-ui";
+import { signal } from "vayu";
 
 export default function App() {
   const count = signal(0, { name: "count" });

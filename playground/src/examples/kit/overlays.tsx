@@ -4,7 +4,7 @@ import {
   Menu, MenuTrigger, MenuContent, MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuLabel, MenuSeparator,
   Accordion, AccordionItem, AccordionTrigger, AccordionContent, Collapsible, CollapsibleTrigger, CollapsibleContent,
   Tabs, TabsList, Tab, TabsPanel, TextField, FieldLabel, FieldInput, createToaster, Toaster,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "../ui/shared";
 
 export const toaster = createToaster({ duration: 4500, max: 4 });

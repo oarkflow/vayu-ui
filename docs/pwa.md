@@ -3,12 +3,12 @@
 PWA support is opt-in when scaffolding an app:
 
 ```sh
-vayu-ui create my-app --pwa
+vayu create my-app --pwa
 ```
 
 The scaffold adds `manifest.webmanifest`, Vayu install icons in SVG and PNG
 formats, a production-only service worker registration, and `public/sw.js`.
-The regular `vayu-ui build` copies `public/` into the output directory, so the
+The regular `vayu build` copies `public/` into the output directory, so the
 manifest, worker, and icons ship with the app without another plugin.
 
 The worker precaches the app shell during install, removes old Vayu cache

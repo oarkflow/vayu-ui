@@ -1,5 +1,5 @@
 {
-  "name": "@vayu-ui/bench-frameworks",
+  "name": "@vayu/bench-frameworks",
   "private": true,
   "type": "module",
   "devDependencies": {

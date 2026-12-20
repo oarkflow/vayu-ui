@@ -1,7 +1,7 @@
 import {
   useState, useMemo, Show, Checkbox, ToggleSwitch, RadioGroup, Radio, TextField, FieldLabel, FieldInput, FieldTextarea,
   FieldDescription, FieldErrorMessage, Progress, Avatar, Button as UIButton,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "./shared";
 
 const TOPPINGS = ["Cheese", "Mushrooms", "Olives"];

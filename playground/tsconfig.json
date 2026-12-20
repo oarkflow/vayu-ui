@@ -7,7 +7,7 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "vayu-ui",
+    "jsxImportSource": "vayu",
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],

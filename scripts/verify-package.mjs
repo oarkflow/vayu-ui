@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vayu-package-"));
 try {
   const result = JSON.parse(execFileSync("pnpm", ["pack", "--json", "--pack-destination", dir], { encoding: "utf8" }));
-  const root = path.join(dir, "node_modules", "vayu-ui");
+  const root = path.join(dir, "node_modules", "vayu");
   fs.mkdirSync(root, { recursive: true });
   execFileSync("tar", ["-xzf", path.resolve(dir, result.filename), "--strip-components", "1", "-C", root]);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -26,9 +26,9 @@ try {
     const module = await import(pathToFileURL(path.join(root, entry.default)));
     if (name === ".") assert.equal(module.VERSION, pkg.version);
   }
-  const cli = path.join(root, pkg.bin["vayu-ui"]);
+  const cli = path.join(root, pkg.bin["vayu"]);
   const version = execFileSync(process.execPath, [cli, "--version"], { cwd: dir, encoding: "utf8" });
-  assert.equal(version.trim(), "vayu-ui " + pkg.version);
+  assert.equal(version.trim(), "vayu " + pkg.version);
   fs.copyFileSync("tests/types.ts", path.join(dir, "consumer.mts"));
   execFileSync(process.execPath, [path.join(ts, "bin", "tsc"), "--strict", "--noEmit",
     "--target", "ES2022", "--module", "NodeNext", "consumer.mts"], { cwd: dir, stdio: "inherit" });

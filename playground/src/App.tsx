@@ -1,4 +1,4 @@
-import { useState, For, createRouter, Router, Link, lazy } from "vayu-ui";
+import { useState, For, createRouter, Router, Link, lazy } from "vayu";
 import { Button, Card, Theme } from "@/components";
 
 const SECTIONS = [

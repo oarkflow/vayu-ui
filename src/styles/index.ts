@@ -6,7 +6,7 @@ import { mergeClasses } from "../core/merge.js";
 // The CLI scans your source in dev/build and generates only the utilities
 // you use (plus preflight normalization). Programmatically:
 //
-//   import { generateCss, extractClasses, cx } from "vayu-ui";
+//   import { generateCss, extractClasses, cx } from "vayu";
 //   const css = generateCss(extractClasses(sourceCode));
 //
 // Supports: spacing/sizing/flex/grid/layout/typography/colors/borders/

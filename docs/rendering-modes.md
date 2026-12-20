@@ -16,7 +16,7 @@ Static content should be SSG or SSR with islands: zero JavaScript until the
 user interacts. Dashboards and highly interactive apps should be CSR or SSR
 with claiming hydration: compile the server bundle with
 `{ target: "server", hydrate: true }` and the client bundle with
-`{ hydrate: true }` (CLI: `vayu-ui build --hydrate`). Templates then carry
+`{ hydrate: true }` (CLI: `vayu build --hydrate`). Templates then carry
 `data-vb` ids and `<!--vb:id-->` slot markers in both outputs, and
 `hydrate()` claims the SSR DOM nodes by identity — static structure, dynamic
 text, nested components, `Show`, and keyed `For` rows are reused, bindings

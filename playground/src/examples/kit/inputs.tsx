@@ -1,7 +1,7 @@
 import {
   useState, useMemo, Button, Toggle, Checkbox, ToggleSwitch, RadioGroup, Radio, TextField, FieldLabel, FieldInput, FieldTextarea,
   FieldDescription, FieldErrorMessage, Slider, Progress, Avatar, Separator,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "../ui/shared";
 
 export function InputsKit() {

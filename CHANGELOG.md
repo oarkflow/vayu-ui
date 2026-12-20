@@ -3,12 +3,12 @@
 ## 2.1.3
 
 - Dev and preview servers default to loopback, block dotfiles, enforce realpath-contained serving, and only use SPA fallback for browser navigations. Missing preview builds return a clear 503.
-- `vayu-ui create` refuses to overwrite scaffold files unless `--force` is passed. Package version is the source for CLI and scaffold version reporting.
+- `vayu create` refuses to overwrite scaffold files unless `--force` is passed. Package version is the source for CLI and scaffold version reporting.
 
 ## Unreleased
 
 **SVG icons.** All 50,939 exports from the 31 packs in react-icons 5.7.0
-are available through `vayu-ui/icons/<pack>`. Added a searchable gallery,
+are available through `vayu/icons/<pack>`. Added a searchable gallery,
 native rendering, shared defaults, typed imports and lazy pack loading.
 Bundle sizes are reported without an enforced limit.
 
@@ -21,14 +21,14 @@ with `start: false`. The `onMount` hook runs after synchronous insertion.
 **Date, time and selection components + styled kit.** New: `Calendar` (single/multiple/range, multi-month, APG keyboard grid,
 month/year dropdowns), `DatePicker`, `DateTimePicker`, `DateRangePicker` (presets), `TimeField`, `TimePicker`, `Slider` (single and
 range), `Combobox` (single/multi, async-friendly), `MultiSelect`; locale-aware parsing/formatting and date helpers. Styled kit:
-`vayu-ui/kit.css` + `<KitProvider>` (light/dark/system, accent, radius tokens), scoped, in cascade layers so `className` always wins;
-`@import "vayu-ui/kit.css"` is inlined by dev/build. Preflight moved into the `vayu-base` layer. Every part now carries `data-component`.
+`vayu/kit.css` + `<KitProvider>` (light/dark/system, accent, radius tokens), scoped, in cascade layers so `className` always wins;
+`@import "vayu/kit.css"` is inlined by dev/build. Preflight moved into the `vayu-base` layer. Every part now carries `data-component`.
 Playground: new "Styled kit" page (`/kit`). Fixes found along the way: the CLI crashed at load when `package.json` had a non-JS export;
 `format`/`parse`/`filter` function props were called as accessors (`c.raw()` added); popups flew in from the corner because their
 entrance animation overrode the positioning `transform`; calendar header buttons were re-created on every month change (focus lost);
 layers now also close when keyboard focus leaves them.
 
-**Headless component library** (`vayu-ui/components`, also from the main entry): Button, Toggle,
+**Headless component library** (`vayu/components`, also from the main entry): Button, Toggle,
 Checkbox, ToggleSwitch, RadioGroup, TextField (+field parts), Accordion, Collapsible, Tabs, Dialog,
 AlertDialog, Popover, Tooltip, Menu, Select, Toaster, Progress, Avatar, Separator. Variants engine
 (`variants`, `slotVariants`), `configureUI`/`UIProvider` (defaults, class slots, themes), controlled
@@ -42,7 +42,7 @@ JSX entities (`&amp;`, `&nbsp;`, `&#169;`) were never decoded; utility CSS lacke
 returned `index.html` for a module when a same-named directory existed (`ui.tsx` + `ui/`) and for
 missing assets (MIME error) — missing assets now 404 in dev and preview.
 
-**Breaking default: `vayu-ui build` now bundles.** Output is `index.html` +
+**Breaking default: `vayu build` now bundles.** Output is `index.html` +
 `assets/` only: tree-shaken, minified, code-split (route chunks), content-hashed
 JS, a single merged minified stylesheet (preflight + utilities + all app CSS,
 `url()` rewritten for `--base`), modulepreload hints, `public/` copied to the
@@ -51,10 +51,10 @@ restores the old unbundled output). The Node-only compiler no longer leaks
 into browser bundles as a 12 kB chunk. Fixed `--base` being applied twice to
 bundled asset URLs. Scaffolded apps now include `esbuild`.
 
-Accessible primitives (`vayu-ui/ui`, also from the main entry): `Dialog`
+Accessible primitives (`vayu/ui`, also from the main entry): `Dialog`
 (modal, aria-modal, focus trap + restore, Escape/overlay close, scroll lock,
 background aria-hidden), `Tabs` (roving tabindex, arrow/Home/End keys),
-`FocusTrap`, `trapFocus`. ESLint plugin (`vayu-ui/eslint-plugin`, flat config
+`FocusTrap`, `trapFocus`. ESLint plugin (`vayu/eslint-plugin`, flat config
 `configs.recommended`): `no-props-destructuring`, `no-unsafe-inner-html`,
 `no-react-imports`. Build: CSS `url(/x)` is rewritten for `--base`; preview
 serves ETag/304 for non-hashed files.
@@ -109,8 +109,8 @@ examples (hooks, router, store/todo, data, forms, utility CSS, dark mode),
 styled only with utility CSS. Fixes: object refs in compiled JSX, signal
 children inside component children arrays, Switch/Match descriptor.
 Merged Sujit's pnpm-workspace restructuring: bench and examples are
-workspace packages (@vayu-ui/bench-frameworks owns React/Solid/Vue/Svelte
-benchmark deps; examples depend on vayu-ui via workspace:*), root
+workspace packages (@vayu/bench-frameworks owns React/Solid/Vue/Svelte
+benchmark deps; examples depend on vayu via workspace:*), root
 devDependencies trimmed to @types/node/esbuild/happy-dom/typescript,
 `pnpm test:examples` runs all example checks through the workspace.
 
@@ -122,7 +122,7 @@ CLI, dev server, examples, tests, and benchmarks all run from `dist/`.
 React-like composable components: props/children/context composition plus
 `useState`, `useEffect`, `useMemo`, `useRef`, `useReducer`, `useCallback`,
 `useContext`, `useId`, `useTransition`, and `ReactNode`/`FC`/
-`PropsWithChildren` types — all from the single `vayu-ui` entry point.
+`PropsWithChildren` types — all from the single `vayu` entry point.
 `pnpm dev`/`pnpm build`/`pnpm test`/`pnpm publish` compile TypeScript first.
 
 ## 1.1.0 — 2026-12-19
@@ -138,7 +138,7 @@ npm publish readiness: publishConfig, keywords, prepublishOnly gate
 `pnpm dev` (playground + HMR), `pnpm build`, `pnpm preview`, native
 `pnpm publish`, `pnpm release` guided publish. Single main entry point:
 everything (router/store/data/forms/server/devtools/testing) imports from
-`vayu-ui`; compiled output imports only `vayu-ui`; compiler loads in Node
+`vayu`; compiled output imports only `vayu`; compiler loads in Node
 via `await loadCompiler()`. Subpaths remain available, never required.
 
 ## 1.0.0 — 2026-12-19

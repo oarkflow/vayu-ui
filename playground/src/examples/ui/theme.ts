@@ -1,7 +1,7 @@
 // A complete utility-CSS theme for the headless components.
 // Nothing here is built in: swap this file (or a <UIProvider>) to restyle everything.
 // State is styled through data-* / aria-* attributes the components expose.
-import { variants, slotVariants, createToaster, type UIConfig } from "vayu-ui";
+import { variants, slotVariants, createToaster, type UIConfig } from "vayu";
 
 const ring = "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60";
 

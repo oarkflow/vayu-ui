@@ -151,7 +151,7 @@ test("cli: build with --base, env, compress and manifest; preview serves safely"
   const html = fs.readFileSync(path.join(dir, "dist/index.html"), "utf8");
   assert.match(html, /src="\/sub\/src\/main\.js"/);
   const imports = JSON.parse(html.match(/<script type="importmap">(.+?)<\/script>/)[1]).imports;
-  assert.equal(imports["vayu-ui"], "/sub/__vayu/dist/index.js");
+  assert.equal(imports["vayu"], "/sub/__vayu/dist/index.js");
   assert.match(fs.readFileSync(path.join(dir, "dist/src/App.js"), "utf8"), /NAME = "prodname"/);
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, "dist/asset-manifest.json"), "utf8"));
   assert.equal(manifest.base, "/sub/");
@@ -167,7 +167,7 @@ test("cli: build with --base, env, compress and manifest; preview serves safely"
   try {
     assert.equal((await get("/sub/..%2f..%2f..%2fetc%2fpasswd")).res.statusCode, 403);
     assert.equal((await get("/elsewhere")).res.statusCode, 404);
-    assert.equal((await get(imports["vayu-ui"])).res.statusCode, 200);
+    assert.equal((await get(imports["vayu"])).res.statusCode, 200);
     const page = await get("/sub/", { accept: "text/html", "accept-encoding": "br" });
     assert.equal(page.res.headers["content-encoding"], "br");
     assert.equal(page.res.headers["cache-control"], "no-cache");

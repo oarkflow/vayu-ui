@@ -1,6 +1,6 @@
 # TypeScript and JSX
 
-Scaffolded apps use `jsx: "react-jsx"` and `jsxImportSource: "vayu-ui"`.
+Scaffolded apps use `jsx: "react-jsx"` and `jsxImportSource: "vayu"`.
 Vayu's declarations provide a JSX element model, HTML and SVG attributes,
 typed event callbacks, reactive JSX values, and checks for unknown built-in
 tags. App-defined web components can extend `JSX.IntrinsicElements`:

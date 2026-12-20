@@ -1,4 +1,4 @@
-import { createQuery, createMutation, Show, For } from "vayu-ui";
+import { createQuery, createMutation, Show, For } from "vayu";
 import { Button } from "@/components";
 
 export function DataExample() {

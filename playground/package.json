@@ -1,16 +1,18 @@
 {
-  "name": "vayu-ui-playground",
+  "name": "vayu-playground",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vayu-ui dev --root .",
-    "build": "vayu-ui build --root . --hydrate",
-    "preview": "vayu-ui preview --root .",
+    "predev": "pnpm --dir .. build:lib",
+    "dev": "vayu dev --root .",
+    "prebuild": "pnpm --dir .. build:lib",
+    "build": "vayu build --root . --hydrate",
+    "preview": "vayu preview --root .",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vayu-ui": "link:.."
+    "vayu": "link:.."
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -25,12 +25,12 @@ function request(server, pathname, headers = {}) {
 test("CLI version and scaffold dependency follow package.json", async () => {
   assert.equal(VERSION, pkg.version);
   assert.match(fs.readFileSync(new URL("../src/version.ts", import.meta.url), "utf8"), new RegExp(`VERSION = ${JSON.stringify(pkg.version)};`));
-  const cli = path.resolve("bin/vayu-ui.js");
-  assert.equal(execFileSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).trim(), `vayu-ui ${pkg.version}`);
+  const cli = path.resolve("bin/vayu.js");
+  assert.equal(execFileSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).trim(), `vayu ${pkg.version}`);
   const root = temp("scaffold");
   await createApp(root, "demo");
   assert.equal(fs.existsSync(path.join(root, "public/manifest.webmanifest")), false);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).dependencies["vayu-ui"], `^${pkg.version}`);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).dependencies["vayu"], `^${pkg.version}`);
   fs.writeFileSync(path.join(root, "src/App.tsx"), "keep me\n");
   await assert.rejects(createApp(root, "demo"), /Refusing to overwrite.*--force/);
   assert.equal(fs.readFileSync(path.join(root, "src/App.tsx"), "utf8"), "keep me\n");
@@ -77,7 +77,7 @@ test("project config controls source, public, output, base, and chunking paths",
   }));
   fs.mkdirSync(path.join(root, "client"), { recursive: true });
   fs.mkdirSync(path.join(root, "static-files"), { recursive: true });
-  fs.writeFileSync(path.join(root, "client/boot.tsx"), `import { createApp } from "vayu-ui";\nfunction App() { return <main class="p-4">Configured entry</main>; }\ncreateApp(App).mount(document.getElementById("app")!);\n`);
+  fs.writeFileSync(path.join(root, "client/boot.tsx"), `import { createApp } from "vayu";\nfunction App() { return <main class="p-4">Configured entry</main>; }\ncreateApp(App).mount(document.getElementById("app")!);\n`);
   fs.writeFileSync(path.join(root, "static-files/robots.txt"), "User-agent: *\n");
   assert.equal(loadVayuConfig(root).paths.out, "release");
   await buildApp({ root });

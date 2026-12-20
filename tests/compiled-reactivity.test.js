@@ -12,7 +12,7 @@ import { setup, $, $$, click, wait } from "./helpers/ui.js";
 const dist = pathToFileURL(path.resolve("dist/index.js")).href;
 let n = 0;
 async function load(src, hydrate) {
-  const code = compile(src, { filename: "t.tsx", hydrate }).code.replace(/from "vayu-ui"/g, `from "${dist}"`);
+  const code = compile(src, { filename: "t.tsx", hydrate }).code.replace(/from "vayu"/g, `from "${dist}"`);
   const file = path.join(os.tmpdir(), `vayu-compiled-${process.pid}-${++n}.mjs`);
   fs.writeFileSync(file, code);
   return { mod: await import(pathToFileURL(file).href), runtime: await import(dist) };
@@ -25,7 +25,7 @@ const mountApp = (runtime, App) => {
 };
 
 const WIDGET = `
-import { signal } from "vayu-ui";
+import { signal } from "vayu";
 export const flag = signal(false);
 function Wrap(props) { return <section>{props.children}</section>; }
 function Widget() { return [<input id="keep" />, () => (flag() ? <p id="msg">on</p> : null), <span id="tail">t</span>]; }
@@ -51,7 +51,7 @@ for (const hydrate of [false, true]) {
 }
 
 const SELECT = `
-import { useState, Select, SelectTrigger, SelectValue, SelectContent, SelectOption, SelectGroup, SelectLabel } from "vayu-ui";
+import { useState, Select, SelectTrigger, SelectValue, SelectContent, SelectOption, SelectGroup, SelectLabel } from "vayu";
 function Demo(props) { return <section><h3>{props.title}</h3>{props.children}</section>; }
 export function App() {
   const [fruit, setFruit] = useState("banana");

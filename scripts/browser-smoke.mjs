@@ -38,7 +38,7 @@ async function exercise() {
   search.dispatchEvent(new Event("input", { bubbles: true }));
   const github = await find('[data-icon-grid] button[title="Font Awesome 6 · FaGithub"]');
   github.click();
-  check(document.querySelector("pre code").textContent.includes("vayu-ui/icons/fa6"), "pack selection");
+  check(document.querySelector("pre code").textContent.includes("vayu/icons/fa6"), "pack selection");
   const slider = await find('input[type="range"]');
   slider.value = "42";
   slider.dispatchEvent(new Event("input", { bubbles: true }));

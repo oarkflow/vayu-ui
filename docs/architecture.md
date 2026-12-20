@@ -35,7 +35,7 @@ of effects, listeners, and child components.
 
 ## Compiler
 
-`vayu-ui/compiler` parses TSX with the TypeScript compiler API and emits:
+`vayu/compiler` parses TSX with the TypeScript compiler API and emits:
 
 - intrinsic subtrees → `template(html)` clone + `bindText`/`bindAttr`/
   `bindClass`/`bindStyle`/`on`/`insert` bindings at known child-node paths;

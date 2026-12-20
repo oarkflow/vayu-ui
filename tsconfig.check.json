@@ -5,8 +5,8 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "vayu-ui": ["dist/index.d.ts"],
-      "vayu-ui/*": ["dist/*"],
+      "vayu": ["dist/index.d.ts"],
+      "vayu/*": ["dist/*"],
       "@/*": ["playground/src/*"],
       "~/*": ["playground/src/*"]
     }

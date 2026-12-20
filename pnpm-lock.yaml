@@ -230,43 +230,43 @@ importers:
 
   examples/benchmark-rows:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/counter:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/data-query:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/router-app:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/ssr-hydration:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/ssr-islands:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 
   examples/todo-store-forms:
     devDependencies:
-      vayu-ui:
+      vayu:
         specifier: workspace:*
         version: link:../..
 

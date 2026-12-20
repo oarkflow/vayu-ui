@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { setupDom } from "./helpers/dom.js";
-import { h, hydrate, mount } from "vayu-ui/dom";
-import { signal } from "vayu-ui/reactive";
-import { renderToString } from "vayu-ui/server";
-import { Icon, IconContext, createIcon } from "vayu-ui/icons";
-import { iconCount, iconNames, IconsManifest, loadIcon, loadIconPack } from "vayu-ui/icons/catalog";
-import { FiSearch } from "vayu-ui/icons/fi";
-import { GrEdge } from "vayu-ui/icons/gr";
-import { MdHome } from "vayu-ui/icons/md";
+import { h, hydrate, mount } from "vayu/dom";
+import { signal } from "vayu/reactive";
+import { renderToString } from "vayu/server";
+import { Icon, IconContext, createIcon } from "vayu/icons";
+import { iconCount, iconNames, IconsManifest, loadIcon, loadIconPack } from "vayu/icons/catalog";
+import { FiSearch } from "vayu/icons/fi";
+import { GrEdge } from "vayu/icons/gr";
+import { MdHome } from "vayu/icons/md";
 
 test("all generated exports render on the server and match pack metadata", async () => {
   let count = 0;
@@ -97,7 +97,7 @@ test("context defaults compose with caller props and custom trees", () => {
 
 test("named imports tree-shake unrelated icons and have no React runtime", async () => {
   const result = await build({
-    stdin: { contents: 'export { FiSearch } from "vayu-ui/icons/fi"', resolveDir: process.cwd() },
+    stdin: { contents: 'export { FiSearch } from "vayu/icons/fi"', resolveDir: process.cwd() },
     bundle: true, format: "esm", write: false, metafile: true,
   });
   assert.match(result.outputFiles[0].text, /FiSearch/);
@@ -114,11 +114,11 @@ test("native ESM deploys referenced packs under the chosen base with their credi
   try {
     await createApp(root, "icons");
     await fs.writeFile(path.join(root, "src/App.tsx"),
-      'import { FiSearch } from "vayu-ui/icons/fi"; export default function App() { return <FiSearch />; }');
+      'import { FiSearch } from "vayu/icons/fi"; export default function App() { return <FiSearch />; }');
     const dir = await buildApp({ root, bundle: false, base: "/demo" });
     const html = await fs.readFile(path.join(dir, "index.html"), "utf8");
     const map = JSON.parse(html.match(/<script type="importmap">(.+?)<\/script>/)[1]);
-    assert.equal(map.imports["vayu-ui/icons/fi"], "/demo/__vayu/dist/icons/fi.js");
+    assert.equal(map.imports["vayu/icons/fi"], "/demo/__vayu/dist/icons/fi.js");
     assert.deepEqual(await fs.readdir(path.join(dir, "__vayu/dist/icons")), ["fi.js"]);
     assert.match(await fs.readFile(path.join(dir, "LICENSE.react-icons"), "utf8"), /Feather/);
   } finally { await fs.rm(root, { recursive: true, force: true }); }

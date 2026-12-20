@@ -1,6 +1,6 @@
-// Vayu UI — one entry point. Everything imports from "vayu-ui":
+// Vayu UI — one entry point. Everything imports from "vayu":
 //   import { signal, mount, createRouter, defineStore, createQuery,
-//            createForm, renderToString } from "vayu-ui";
+//            createForm, renderToString } from "vayu";
 // The one exception is the build-time compiler (typescript peer dependency):
 // load it in Node scripts with `await loadCompiler()`. App code never does.
 import { VERSION } from "./version.js";

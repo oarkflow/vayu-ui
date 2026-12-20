@@ -1,3 +1,3 @@
-import { createContext } from "vayu-ui";
+import { createContext } from "vayu";
 
 export const Theme = createContext("light");

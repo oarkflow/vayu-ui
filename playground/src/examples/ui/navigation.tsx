@@ -1,7 +1,7 @@
 import {
   useState, Tabs, TabsList, Tab, TabsPanel, Accordion, AccordionItem, AccordionTrigger, AccordionContent,
   Collapsible, CollapsibleTrigger, CollapsibleContent, RadioGroup, Radio, ToggleSwitch, Button as UIButton,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "./shared";
 
 const FAQ = [

@@ -66,7 +66,7 @@ test("eslint plugin rules", () => {
   assert.equal(run("no-unsafe-inner-html", "JSXAttribute", attr({ type: "CallExpression", callee: { type: "Identifier", name: "sanitizeHtml" } })).length, 0);
   assert.equal(run("no-unsafe-inner-html", "JSXAttribute", attr({ type: "Literal" })).length, 0);
   assert.equal(run("no-react-imports", "ImportDeclaration", { source: { value: "react" } }).length, 1);
-  assert.equal(run("no-react-imports", "ImportDeclaration", { source: { value: "vayu-ui" } }).length, 0);
+  assert.equal(run("no-react-imports", "ImportDeclaration", { source: { value: "vayu" } }).length, 0);
   assert.equal(plugin.configs.recommended.rules["vayu/no-props-destructuring"], "error");
 });
 

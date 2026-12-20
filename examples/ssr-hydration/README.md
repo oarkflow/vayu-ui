@@ -9,5 +9,5 @@ identity instead of re-creating them.
 ./test.sh
 ```
 
-In an app: `vayu-ui build --hydrate` for the client bundle, and
+In an app: `vayu build --hydrate` for the client bundle, and
 `compile(src, { target: "server", hydrate: true })` for the server bundle.

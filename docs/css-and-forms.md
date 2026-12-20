@@ -53,10 +53,10 @@ Vayu reads TypeScript `compilerOptions.paths` for aliases during dev and build.
 `@/*` and `~/*` default to `src/*`; add aliases such as `$lib/*` in
 `tsconfig.json` and use the same mapping in imports.
 
-Programmatic API (all from `vayu-ui`):
+Programmatic API (all from `vayu`):
 
 ```ts
-import { generateCss, extractClasses, expandApply, cx, preflightCss } from "vayu-ui";
+import { generateCss, extractClasses, expandApply, cx, preflightCss } from "vayu";
 
 const css = generateCss(extractClasses(sourceCode));
 const themed = generateCss(classes, {
@@ -72,7 +72,7 @@ Dark mode is class-based: put `dark` on an ancestor.
 ## Forms (React Hook Form-like)
 
 ```tsx
-import { useForm, useFieldArray, Controller } from "vayu-ui";
+import { useForm, useFieldArray, Controller } from "vayu";
 
 function Signup() {
   const { register, handleSubmit, formState, control } = useForm({
@@ -124,7 +124,7 @@ schemas), `Controller` / `useController` for controlled components, and
   `IntersectionObserver`. Call it once in your entry:
 
 ```ts
-import { createApp, installShims } from "vayu-ui";
+import { createApp, installShims } from "vayu";
 installShims();
 createApp(App).mount(document.getElementById("app")!);
 ```

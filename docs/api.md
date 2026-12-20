@@ -1,10 +1,10 @@
 # API reference (summary)
 
-Import the framework APIs from `vayu-ui`.
+Import the framework APIs from `vayu`.
 
 ```ts
 import { signal, createApp, createRouter, defineStore, createQuery,
-         createForm, renderToString } from "vayu-ui";
+         createForm, renderToString } from "vayu";
 ```
 
 Run `pnpm build:lib` to compile the TypeScript source, declarations and SVG icon packs into `dist/`.
@@ -12,7 +12,7 @@ Run `pnpm build:lib` to compile the TypeScript source, declarations and SVG icon
 ## SVG icons
 
 Import a component from its family, for example
-`import { FiSearch } from "vayu-ui/icons/fi"`. The [icon guide](icons.md)
+`import { FiSearch } from "vayu/icons/fi"`. The [icon guide](icons.md)
 covers `IconContext`, `IconBase`, `Icon`, `createIcon`, `loadIcon` and the full catalog.
 
 ## Components and hooks (React-like)
@@ -143,7 +143,7 @@ const { t, setLocale } = useI18n();  t("items", { count: 3 });  // reactive; set
 
 - `.env`, `.env.local`, `.env.[mode]`: only `VAYU_*` keys are exposed as `import.meta.env.VAYU_*`;
   `MODE`, `DEV`, `PROD`, `BASE_URL` are always defined.
-- `vayu-ui build --base /app/ --sourcemap --compress` → hashed assets, source maps,
+- `vayu build --base /app/ --sourcemap --compress` → hashed assets, source maps,
   `.br`/`.gz` siblings, `asset-manifest.json`. Pass the same `base` to `createRouter({ base })`.
   Serve hashed files with `Cache-Control: immutable`, HTML with `no-cache` (`preview` does this).
 - `createRequestHandler({ csp: "script-src 'nonce-{nonce}'", allowedOrigins })`
@@ -159,13 +159,13 @@ const { t, setLocale } = useI18n();  t("items", { count: 3 });  // reactive; set
 
 ```js
 // eslint.config.js
-import vayu from "vayu-ui/eslint-plugin";
+import vayu from "vayu/eslint-plugin";
 export default [vayu.configs.recommended];
 ```
 
 Caching: the default build content-hashes JS/CSS under `assets/` (serve immutable). With `--no-bundle`, files keep
 their names; serve them with `Cache-Control: no-cache` + ETag (what `preview` does).
 
-Use `vayu-ui build --single-file` to emit one tree-shaken JavaScript bundle and
+Use `vayu build --single-file` to emit one tree-shaken JavaScript bundle and
 one stylesheet. The default build keeps code splitting enabled and still emits
 one stylesheet.

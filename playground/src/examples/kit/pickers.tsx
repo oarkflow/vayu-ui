@@ -1,7 +1,7 @@
 import {
   useState, Calendar, DatePicker, DateTimePicker, DateRangePicker, TimeField, TimePicker, RadioGroup, Radio, ToggleSwitch,
   addDays, startOfDay, formatDate, toISODate,
-} from "vayu-ui";
+} from "vayu";
 import { Demo, row } from "../ui/shared";
 
 const LOCALES = [["en-US", "English (US)"], ["de-DE", "Deutsch"], ["fr-FR", "Français"], ["ja-JP", "日本語"]];

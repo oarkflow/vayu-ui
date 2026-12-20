@@ -1,6 +1,6 @@
 # Headless components
 
-`import { Button, Tabs, Dialog, … } from "vayu-ui"` (or `"vayu-ui/components"`).
+`import { Button, Tabs, Dialog, … } from "vayu"` (or `"vayu/components"`).
 Every component is **unstyled**: it ships behavior, ARIA, keyboard handling and
 state attributes. You bring the design — shadcn/ui style.
 
@@ -28,7 +28,7 @@ Order of precedence (later wins): theme → `configureUI` classes → `classes` 
 ## Variants and themes
 
 ```tsx
-import { variants, slotVariants, UIProvider, configureUI } from "vayu-ui";
+import { variants, slotVariants, UIProvider, configureUI } from "vayu";
 
 const button = variants({
   base: "inline-flex rounded-lg",
@@ -101,11 +101,11 @@ ISO always) and reject impossible dates; invalid text reverts on blur (`onInvali
 
 ## The styled kit
 
-`vayu-ui/kit.css` styles every component. It is optional and replaceable.
+`vayu/kit.css` styles every component. It is optional and replaceable.
 
 ```css
 /* app.css */
-@import "vayu-ui/kit.css";   /* inlined by vayu-ui dev/build */
+@import "vayu/kit.css";   /* inlined by vayu dev/build */
 ```
 ```tsx
 <KitProvider theme="system" accent="#7c3aed" radius="0.75rem">…app…</KitProvider>

@@ -1,4 +1,4 @@
-import { cx, type ReactNode } from "vayu-ui";
+import { cx, type ReactNode } from "vayu";
 
 export function Button(props: { onClick?: () => void; children?: ReactNode; variant?: string }) {
   return (

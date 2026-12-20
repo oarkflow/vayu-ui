@@ -1,4 +1,4 @@
-import { createQuery, createSignal, computed, useMemo, useNavigate, useSearchParams } from "vayu-ui";
+import { createQuery, createSignal, computed, useMemo, useNavigate, useSearchParams } from "vayu";
 
 const [count, setCount] = createSignal(1);
 setCount(previous => previous + 1);
@@ -18,9 +18,9 @@ const [params, update] = useSearchParams();
 update({ page: "2" });
 useNavigate()("/dashboard");
 
-import { FiSearch } from "vayu-ui/icons/fi";
-import { Icon, type IconType } from "vayu-ui/icons";
-import { loadIcon, type IconPack } from "vayu-ui/icons/catalog";
+import { FiSearch } from "vayu/icons/fi";
+import { Icon, type IconType } from "vayu/icons";
+import { loadIcon, type IconPack } from "vayu/icons/catalog";
 
 const icon: IconType = FiSearch;
 Icon({ icon, size: count, strokeWidth: 2, title: "Search", onClick: event => event.preventDefault() });
@@ -29,9 +29,9 @@ const result: Promise<IconType> = loadIcon(pack, "FaGithub");
 // @ts-expect-error sizes are SVG lengths
 FiSearch({ size: false });
 
-import { serverFn } from "vayu-ui/data";
-import { createRequestHandler, defineServerFn } from "vayu-ui/server";
-import { createRouter } from "vayu-ui/router";
+import { serverFn } from "vayu/data";
+import { createRequestHandler, defineServerFn } from "vayu/server";
+import { createRouter } from "vayu/router";
 defineServerFn<[id: string], number>("user.lookup", id => id.length);
 const lookupUser = serverFn<[id: string], number>("user.lookup", { credentials: "same-origin" });
 const lookupResult: Promise<number> = lookupUser("42");

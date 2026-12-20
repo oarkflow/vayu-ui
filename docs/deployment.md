@@ -9,7 +9,7 @@ code.
 
 ```ts
 import { createServer } from "node:http";
-import { createNodeHandler, createRequestHandler } from "vayu-ui/server";
+import { createNodeHandler, createRequestHandler } from "vayu/server";
 import { render } from "./server-entry.js";
 
 const app = createRequestHandler({
@@ -29,7 +29,7 @@ proxy buffering so streamed HTML can flush as it is produced.
 The handler itself takes a standard `Request` and returns a `Response`:
 
 ```ts
-import { createRequestHandler } from "vayu-ui/server";
+import { createRequestHandler } from "vayu/server";
 import { render } from "./server-entry.js";
 
 export default createRequestHandler({ render });

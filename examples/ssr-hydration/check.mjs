@@ -10,9 +10,9 @@ const src = fs.readFileSync(path.join(import.meta.dirname, "src/App.tsx"), "utf8
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vayu-ex-hyd-"));
 const opts = { hydrate: true, runtimeImport: `${root}/dist/index.js`, domImport: `${root}/dist/dom.js` };
 fs.writeFileSync(path.join(dir, "server.mjs"),
-  compile(src, { ...opts, target: "server" }).code.replaceAll('"vayu-ui"', `"${root}/dist/index.js"`));
+  compile(src, { ...opts, target: "server" }).code.replaceAll('"vayu"', `"${root}/dist/index.js"`));
 fs.writeFileSync(path.join(dir, "client.mjs"),
-  compile(src, opts).code.replaceAll('"vayu-ui"', `"${root}/dist/index.js"`));
+  compile(src, opts).code.replaceAll('"vayu"', `"${root}/dist/index.js"`));
 
 const ServerApp = (await import(path.join(dir, "server.mjs"))).default;
 const html = await renderToString(ServerApp);

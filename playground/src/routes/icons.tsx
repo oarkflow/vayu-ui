@@ -1,14 +1,14 @@
-import { For } from "vayu-ui/dom";
-import { computed, signal } from "vayu-ui/reactive";
-import { IconContext } from "vayu-ui/icons";
+import { For } from "vayu/dom";
+import { computed, signal } from "vayu/reactive";
+import { IconContext } from "vayu/icons";
 import {
   FiActivity, FiArrowLeft, FiArrowRight, FiBell, FiCalendar, FiCamera, FiCheck, FiChevronDown,
   FiClock, FiCopy, FiDownload, FiEdit, FiEye, FiFilter, FiHeart, FiHelpCircle, FiHome, FiImage,
   FiLink, FiLock, FiMail, FiMapPin, FiMenu, FiMinus, FiPause, FiPlay, FiPlus, FiRefreshCw,
   FiSearch, FiSettings, FiShare, FiShoppingCart, FiStar, FiTrash, FiUpload, FiUser, FiX,
-} from "vayu-ui/icons/fi";
-import { FaGithub } from "vayu-ui/icons/fa6";
-import { MdHome } from "vayu-ui/icons/md";
+} from "vayu/icons/fi";
+import { FaGithub } from "vayu/icons/fa6";
+import { MdHome } from "vayu/icons/md";
 
 const icons = [
   ["FiActivity", FiActivity], ["FiArrowLeft", FiArrowLeft], ["FiArrowRight", FiArrowRight],
@@ -33,7 +33,7 @@ export default function IconsRoute() {
     const query = term().toLowerCase().replace(/[\s_-]+/g, "");
     return icons.filter(([name]) => name.toLowerCase().includes(query));
   });
-  const snippet = computed(() => `import { ${selected()[0]} } from "vayu-ui/icons/fi";\n\n<${selected()[0]} size={${size()}} color="${color()}" />`);
+  const snippet = computed(() => `import { ${selected()[0]} } from "vayu/icons/fi";\n\n<${selected()[0]} size={${size()}} color="${color()}" />`);
   async function copy() {
     try { await navigator.clipboard.writeText(snippet()); message.set("Copied"); }
     catch { message.set("Select the code to copy it manually."); }
@@ -50,7 +50,7 @@ export default function IconsRoute() {
           <article class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 class="font-medium">Inline with text</h3>
             <p class="flex items-center gap-2 text-sm"><MdHome size={18} /> Home</p>
-            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'import { MdHome } from "vayu-ui/icons/md";\n\n<MdHome size={18} /> Home'}</code></pre>
+            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'import { MdHome } from "vayu/icons/md";\n\n<MdHome size={18} /> Home'}</code></pre>
           </article>
           <article class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 class="font-medium">Label icon-only controls</h3>

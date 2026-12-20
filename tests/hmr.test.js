@@ -50,7 +50,7 @@ test("hot swap re-renders instances in place, preserving props and named signals
 
 test("compiler hmr transform wraps exported components only", () => {
   const { code } = compile(`
-    import { signal } from "vayu-ui";
+    import { signal } from "vayu";
     export default function App() { return <main>hi</main>; }
     export const Badge = (props) => <span>{props.label}</span>;
     const helper = () => 1;
