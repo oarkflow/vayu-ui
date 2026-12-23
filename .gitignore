@@ -1,5 +1,8 @@
 node_modules/
 dist/
 bench/dist/
+coverage/
 *.log
 .DS_Store
+*.tgz
+.smoke-dist/
