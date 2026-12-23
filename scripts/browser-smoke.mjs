@@ -115,6 +115,24 @@ try {
         assert.ok(windowed > 3 && windowed < 40, "virtual list renders a window, got " + windowed);
         await page.evaluate(() => { const el = document.querySelector('[data-component="VirtualList"][data-slot="root"]'); el.scrollTop = 32 * 10000; });
         await page.waitForSelector('[data-component="VirtualList"][data-slot="item"]:has-text("Row 10001")');
+        // Measured heights: rows must tile exactly (each top = previous top + previous real height).
+        const tiles = () => page.evaluate(() => {
+          const rows = [...document.querySelectorAll('[aria-label="Posts"] [data-slot="item"]')]
+            .map(el => ({ i: +el.dataset.index, top: parseFloat(el.style.top), h: el.getBoundingClientRect().height }))
+            .sort((a, b) => a.i - b.i);
+          const gaps = rows.slice(1).map((r, k) => Math.abs(r.top - (rows[k].top + rows[k].h)));
+          return { count: rows.length, maxGap: Math.max(0, ...gaps), distinct: new Set(rows.map(r => Math.round(r.h))).size };
+        });
+        await page.waitForFunction(() => document.querySelectorAll('[aria-label="Posts"] [data-slot="item"]').length > 3);
+        let t = await tiles();
+        assert.ok(t.distinct > 1, "rows really have different heights");
+        assert.ok(t.maxGap < 1.5, "initial rows tile, max gap " + t.maxGap);
+        for (const target of [1500, 40000, 123456]) {
+          await page.evaluate(y => { document.querySelector('[aria-label="Posts"]').scrollTop = y; }, target);
+          await page.waitForTimeout(150);
+          t = await tiles();
+          assert.ok(t.count > 0 && t.count < 40 && t.maxGap < 1.5, `after scrolling to ${target}: ${JSON.stringify(t)}`);
+        }
         await page.getByRole("button", { name: "Open drawer" }).click();
         const drawer = page.getByRole("dialog");
         await drawer.waitFor();

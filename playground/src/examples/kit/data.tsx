@@ -8,6 +8,11 @@ const PEOPLE = Array.from({ length: 47 }, (_, i) => ({
   score: (i * 37) % 100,
 }));
 const ROWS = Array.from({ length: 20000 }, (_, i) => `Row ${i + 1}`);
+const WORDS = "virtual lists measure rows that wrap onto several lines".split(" ");
+const POSTS = Array.from({ length: 5000 }, (_, i) => ({
+  id: i + 1,
+  text: `Post ${i + 1}: ` + Array.from({ length: 3 + ((i * 7) % 29) }, (_, k) => WORDS[(i + k) % WORDS.length]).join(" "),
+}));
 
 export function DataKit() {
   const [page, setPage] = useState(1);
@@ -33,6 +38,11 @@ export function DataKit() {
         <Demo title="VirtualList" note="20,000 rows, about 15 in the DOM.">
           <VirtualList items={ROWS} itemHeight={32} height={160} label="Long list">
             {(row: string) => <span>{row}</span>}
+          </VirtualList>
+        </Demo>
+        <Demo title="VirtualList, unknown heights" note="5,000 posts of different lengths: rows are measured, scrolling stays put when heights change.">
+          <VirtualList items={POSTS} estimatedItemHeight={48} height={200} label="Posts">
+            {(post: (typeof POSTS)[number]) => <p class="py-2 text-sm">{post.text}</p>}
           </VirtualList>
         </Demo>
         <Demo title="Drawer" note="A dialog that slides in from an edge.">

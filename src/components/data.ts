@@ -75,9 +75,9 @@ export function Pagination(props: PaginationProps) {
         { ...c.attrs("page", { current: () => item === current }), "aria-current": item === current ? "page" : undefined });
     });
     return [
-      button("previous", labels.previous, "‹", current - 1, current <= 1),
+      button("previous", labels.previous, h("span", { "aria-hidden": "true" }, "‹"), current - 1, current <= 1),
       ...items,
-      button("next", labels.next, "›", current + 1, current >= total),
+      button("next", labels.next, h("span", { "aria-hidden": "true" }, "›"), current + 1, current >= total),
     ];
   }));
 }
@@ -85,8 +85,19 @@ export function Pagination(props: PaginationProps) {
 // -------------------------------------------------------------- VirtualList
 export interface VirtualListProps<T = unknown> extends Omit<VayuComponentBaseProps, "children"> {
   items: JSXValue<readonly T[]>;
-  /** Fixed row height in px. */
-  itemHeight: number;
+  /**
+   * Row height in px: a number for uniform rows, or `(index, item) => px` when
+   * each row's height is known up front. Omit it for rows of unknown height:
+   * they are then measured (see `estimatedItemHeight`).
+   */
+  itemHeight?: number | ((index: number, item: T) => number);
+  /**
+   * Height assumed for rows that have not been measured yet (default 40). Only
+   * used when `itemHeight` is omitted; rows are then laid out at their natural
+   * height, measured with `ResizeObserver`, and the scroll position is kept
+   * stable while rows above the viewport change size.
+   */
+  estimatedItemHeight?: number;
   /** Viewport height: px number or any CSS length (measured). Default 400. */
   height?: number | string;
   /** Extra rows rendered above and below the viewport. Default 4. */
@@ -97,30 +108,75 @@ export interface VirtualListProps<T = unknown> extends Omit<VayuComponentBasePro
 }
 export interface VirtualListElement extends HTMLElement {
   scrollToIndex(index: number, align?: "start" | "center" | "end"): void;
+  /** Forget cached/measured heights (use after mutating `items` in place or when `itemHeight()` results change). */
+  invalidate(): void;
 }
 
 /**
- * Windowed list for thousands of fixed-height rows: only the rows in (and just
- * outside) the viewport exist in the DOM, rows are reused while scrolling.
+ * Windowed list for thousands of rows: only the rows in (and just outside) the
+ * viewport exist in the DOM, rows are reused while scrolling.
  *   <VirtualList items={rows} itemHeight={32} height={400}>{(row) => <span>{row.name}</span>}</VirtualList>
- * `items` is read reactively; replacing the array rebuilds the visible rows.
- * The element has `scrollToIndex(index, align)`.
+ *   <VirtualList items={posts} itemHeight={(i, post) => post.long ? 96 : 48} …/>   // known per-row heights
+ *   <VirtualList items={posts} estimatedItemHeight={72} …/>                        // measured automatically
+ * `items` is read reactively; replacing the array rebuilds the visible rows and
+ * forgets measurements. Offsets are prefix sums, so very long lists with variable
+ * heights cost O(rows) when a height above the viewport changes.
+ * The element has `scrollToIndex(index, align)` and `invalidate()`.
  */
 export function VirtualList<T = unknown>(props: VirtualListProps<T>) {
   const c = useComponent("VirtualList", props, {});
-  const itemHeight = Math.max(1, props.itemHeight);
+  const itemHeight = props.itemHeight;
+  const fixed = typeof itemHeight === "number" ? Math.max(1, itemHeight) : 0;
+  const measuredMode = itemHeight === undefined;
+  const estimate = Math.max(1, props.estimatedItemHeight ?? 40);
   const overscan = Math.max(0, props.overscan ?? 4);
   const numericHeight = typeof props.height === "number" ? props.height : undefined;
   const scrollTop = signal(0);
   const viewport = signal(numericHeight ?? 400);
+  const version = signal(0); // bumps whenever any row height or offset changed
   const items = () => (read(props.items) ?? []) as readonly T[];
+
+  // Heights and prefix sums. offsets[i] is the top of row i; valid up to `valid`.
+  const measured = new Map<number, number>();
+  let offsets: number[] = [0];
+  let valid = 0;
+  let source: readonly T[] | null = null;
+  const sync = (list: readonly T[]) => {
+    if (list === source) return;
+    source = list; measured.clear(); offsets = [0]; valid = 0;
+  };
+  const heightOf = (i: number): number => {
+    if (fixed) return fixed;
+    if (measuredMode) return measured.get(i) ?? estimate;
+    return Math.max(1, Number((itemHeight as (i: number, item: T) => number)(i, (source as readonly T[])[i])) || 1);
+  };
+  const ensure = (upTo: number) => {
+    for (let k = valid; k < upTo; k++) offsets[k + 1] = offsets[k] + heightOf(k);
+    if (upTo > valid) valid = upTo;
+  };
+  const offsetOf = (i: number) => { if (fixed) return i * fixed; ensure(i); return offsets[i]; };
+  const totalHeight = (n: number) => offsetOf(n);
+  /** Index of the row containing vertical position y. */
+  const indexAt = (y: number, n: number) => {
+    if (n === 0) return 0;
+    if (fixed) return Math.min(n - 1, Math.max(0, Math.floor(y / fixed)));
+    ensure(n);
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (offsets[mid] <= y) lo = mid; else hi = mid - 1; }
+    return lo;
+  };
+
   let cache = new Map<number, { index: number; item: T }>();
   let cacheFor: readonly T[] | null = null;
   const windowed = () => {
+    version();
     const list = items();
+    sync(list);
     if (list !== cacheFor) { cache = new Map(); cacheFor = list; }
-    const first = Math.max(0, Math.floor(scrollTop() / itemHeight) - overscan);
-    const last = Math.min(list.length, Math.ceil((scrollTop() + viewport()) / itemHeight) + overscan);
+    const n = list.length;
+    const top = scrollTop(), bottom = top + viewport();
+    const first = Math.max(0, indexAt(top, n) - overscan);
+    const last = Math.min(n, indexAt(Math.max(top, bottom - 0.01), n) + 1 + overscan); // bottom edge is exclusive
     const out: { index: number; item: T }[] = [];
     for (let i = first; i < last; i++) {
       let row = cache.get(i);
@@ -130,36 +186,71 @@ export function VirtualList<T = unknown>(props: VirtualListProps<T>) {
     for (const key of cache.keys()) if (key < first || key >= last) cache.delete(key);
     return out;
   };
+
   let el: VirtualListElement | null = null;
   let observer: ResizeObserver | undefined;
-  const measure = () => { if (el && numericHeight === undefined) viewport.set(el.clientHeight || 400); };
-  onCleanup(() => observer?.disconnect());
+  let rowObserver: ResizeObserver | undefined;
+  const rowIndex = new WeakMap<Element, number>();
+  const measureViewport = () => { if (el && numericHeight === undefined) viewport.set(el.clientHeight || 400); };
+  const measureRows = (entries: ResizeObserverEntry[]) => {
+    let changed = false, anchor = 0;
+    const scroll = el ? el.scrollTop : 0;
+    for (const entry of entries) {
+      const index = rowIndex.get(entry.target);
+      if (index === undefined) continue;
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      if (!(height > 0)) continue; // detached or display:none rows carry no information
+      const before = heightOf(index);
+      if (Math.abs(before - height) < 0.5) continue;
+      if (offsetOf(index) + before <= scroll) anchor += height - before; // wholly above the viewport
+      measured.set(index, height);
+      valid = Math.min(valid, index);
+      changed = true;
+    }
+    if (!changed) return;
+    version.set(untrack(version) + 1);
+    if (anchor && el) { el.scrollTop = scroll + anchor; scrollTop.set(el.scrollTop); }
+  };
+  onCleanup(() => { observer?.disconnect(); rowObserver?.disconnect(); });
   const style = () => `overflow:auto;position:relative;height:${typeof props.height === "number" ? props.height + "px" : props.height ?? "400px"}`;
   return h("div", {
-    ...forwardProps(props, ["items", "itemHeight", "height", "overscan", "label"]),
+    ...forwardProps(props, ["items", "itemHeight", "estimatedItemHeight", "height", "overscan", "label"]),
     ...c.attrs("root"), role: "list", "aria-label": props.label, tabindex: "0", style,
     ref: (node: VirtualListElement) => {
       el = node;
       node.scrollToIndex = (index, align = "start") => {
-        const top = index * itemHeight;
-        const offset = align === "start" ? top : align === "center" ? top - (node.clientHeight - itemHeight) / 2 : top - node.clientHeight + itemHeight;
-        node.scrollTop = Math.max(0, Math.min(offset, Math.max(0, items().length * itemHeight - node.clientHeight)));
+        const n = untrack(items).length;
+        const i = Math.min(Math.max(0, index), Math.max(0, n - 1));
+        const top = offsetOf(i), height = heightOf(i);
+        const offset = align === "start" ? top : align === "center" ? top - (node.clientHeight - height) / 2 : top - node.clientHeight + height;
+        node.scrollTop = Math.max(0, Math.min(offset, Math.max(0, totalHeight(n) - node.clientHeight)));
         scrollTop.set(node.scrollTop);
       };
+      node.invalidate = () => { measured.clear(); offsets = [0]; valid = 0; version.set(untrack(version) + 1); };
       if (isBrowser()) {
-        measure();
-        if (typeof ResizeObserver !== "undefined") { observer = new ResizeObserver(measure); observer.observe(node); }
+        measureViewport();
+        if (typeof ResizeObserver !== "undefined") {
+          observer = new ResizeObserver(measureViewport); observer.observe(node);
+          if (measuredMode) rowObserver = new ResizeObserver(measureRows);
+        }
       }
       (props as any).ref && ((props as any).ref.current = node);
     },
     onScroll: (e: Event) => { const top = (e.currentTarget as HTMLElement).scrollTop; if (top !== untrack(scrollTop)) scrollTop.set(top); },
-  }, h("div", { ...c.attrs("spacer"), role: "presentation", style: () => `position:relative;height:${items().length * itemHeight}px;width:100%` },
-    h(For, { each: windowed, key: (row: { index: number }) => row.index }, (row: { index: number; item: T }) =>
-      h("div", {
-        ...c.attrs("item", { index: () => row.index }), role: "listitem",
-        "aria-posinset": row.index + 1, "aria-setsize": () => items().length,
-        style: `position:absolute;left:0;right:0;top:${row.index * itemHeight}px;height:${itemHeight}px`,
-      }, props.children(row.item, row.index)))));
+  }, h("div", {
+    ...c.attrs("spacer"), role: "presentation",
+    style: () => { version(); const list = items(); sync(list); return `position:relative;height:${totalHeight(list.length)}px;width:100%`; },
+  }, h(For, { each: windowed, key: (row: { index: number }) => row.index }, (row: { index: number; item: T }) =>
+    h("div", {
+      ...c.attrs("item", { index: () => row.index }), role: "listitem",
+      "aria-posinset": row.index + 1, "aria-setsize": () => items().length,
+      ref: measuredMode ? (node: HTMLElement) => {
+        rowIndex.set(node, row.index);
+        rowObserver?.observe(node);
+        onCleanup(() => { rowObserver?.unobserve(node); });
+      } : undefined,
+      style: () => { version(); return `position:absolute;left:0;right:0;top:${offsetOf(row.index)}px${measuredMode ? "" : `;height:${heightOf(row.index)}px`}`; },
+    }, props.children(row.item, row.index)))));
 }
 
 // ----------------------------------------------------------------- DataTable

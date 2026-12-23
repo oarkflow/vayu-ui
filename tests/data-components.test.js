@@ -210,3 +210,128 @@ test("Drawer: dialog semantics with a side", async () => {
   await wait(20);
   assert.equal($('[role="dialog"]'), null, "Escape closes the drawer");
 });
+
+test("VirtualList: per-row height function positions rows by prefix sums", async () => {
+  setup();
+  const items = Array.from({ length: 1000 }, (_, i) => i);
+  const height = i => (i % 2 ? 30 : 10); // 10,30,10,30 ...
+  const { host } = render(() => h(VirtualList, { items, itemHeight: height, height: 100, overscan: 0 }, n => h("i", null, n)));
+  await wait();
+  const rows = () => $$('[role="listitem"]', host);
+  assert.match($('[data-slot="spacer"]', host).getAttribute("style"), /height:\s*20000px/, "sum of all heights");
+  const tops = rows().map(r => Number(/top:\s*(\d+)px/.exec(r.getAttribute("style"))[1]));
+  assert.deepEqual(tops.slice(0, 4), [0, 10, 40, 50], "tops are cumulative");
+  assert.match(rows()[1].getAttribute("style"), /height:\s*30px/);
+  assert.ok(rows().length <= 8, "window is bounded: " + rows().length);
+  const list = $('[role="list"]', host);
+  list.scrollTop = 10000; // exactly row 500 (offset = 250 pairs * 40)
+  list.dispatchEvent(new Event("scroll"));
+  await wait();
+  assert.equal(rows()[0].textContent, "500", "binary search lands on the right row");
+  Object.defineProperty(list, "clientHeight", { value: 100, configurable: true });
+  list.scrollToIndex(999, "end");
+  assert.equal(list.scrollTop, 20000 - 100, "end alignment clamps to the scroll height");
+});
+
+// A controllable ResizeObserver standing in for the browser's.
+function installResizeObserver() {
+  const observers = new Set();
+  class FakeRO {
+    constructor(cb) { this.cb = cb; this.targets = new Set(); observers.add(this); }
+    observe(t) { this.targets.add(t); }
+    unobserve(t) { this.targets.delete(t); }
+    disconnect() { this.targets.clear(); observers.delete(this); }
+  }
+  const previous = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = FakeRO;
+  return {
+    /** Report heights (by listitem text) to every observer watching that row. */
+    report(host, heights) {
+      for (const ro of observers) {
+        const entries = [...ro.targets].filter(t => t.getAttribute?.("role") === "listitem" && t.textContent in heights)
+          .map(target => ({ target, contentRect: { height: heights[target.textContent] } }));
+        if (entries.length) ro.cb(entries);
+      }
+    },
+    restore() { globalThis.ResizeObserver = previous; },
+  };
+}
+
+test("VirtualList: unknown heights are measured, offsets follow, and scroll position is anchored", async () => {
+  setup();
+  const ro = installResizeObserver();
+  try {
+    const items = Array.from({ length: 500 }, (_, i) => String(i));
+    const { host } = render(() => h(VirtualList, { items, estimatedItemHeight: 20, height: 100, overscan: 2 }, s => h("i", null, s)));
+    await wait();
+    const list = $('[role="list"]', host);
+    const rows = () => $$('[role="listitem"]', host);
+    const rowByText = text => rows().find(r => r.textContent === text);
+    const top = row => Number(/top:\s*([\d.]+)px/.exec(row.getAttribute("style"))[1]);
+    const spacer = () => $('[data-slot="spacer"]', host).getAttribute("style");
+    assert.doesNotMatch(rows()[0].getAttribute("style"), /height/, "measured rows keep their natural height");
+    assert.deepEqual(rows().slice(0, 3).map(top), [0, 20, 40], "estimates before measurement");
+    assert.match(spacer(), /height:\s*10000px/);
+
+    ro.report(host, { 0: 50, 1: 30 });
+    await wait();
+    assert.deepEqual(rows().slice(0, 3).map(top), [0, 50, 80], "rows below a measured row shift down");
+    assert.match(spacer(), /height:\s*10040px/, "total = 500 * 20 + 30 + 10");
+
+    // Scroll to row 100 (top 2040). Rows 98-99 are rendered as overscan, wholly above the viewport.
+    list.scrollTop = 2040;
+    list.dispatchEvent(new Event("scroll"));
+    await wait();
+    assert.ok(rowByText("98") && rowByText("99") && rowByText("100"));
+    assert.equal(top(rowByText("100")), 2040);
+
+    // Row 98 turns out 40px taller than estimated while it is above the viewport:
+    // everything below moves down 40px, and scrollTop follows so nothing visibly jumps.
+    ro.report(host, { 98: 60 });
+    await wait();
+    assert.equal(top(rowByText("100")), 2080, "row 100 moved down by the growth");
+    assert.equal(list.scrollTop, 2080, "scroll position compensated by the same amount");
+
+    // A row at or below the viewport top grows: no compensation.
+    ro.report(host, { 100: 50 });
+    await wait();
+    assert.equal(list.scrollTop, 2080);
+    assert.equal(top(rowByText("101")), 2130);
+
+    // Sub-pixel noise and zero-height reports are ignored.
+    ro.report(host, { 100: 50.2 });
+    ro.report(host, { 101: 0 });
+    await wait();
+    assert.equal(top(rowByText("101")), 2130);
+    assert.match(spacer(), /height:\s*10110px/, "10000 + 30 + 10 + 40 + 30");
+  } finally { ro.restore(); }
+});
+
+test("VirtualList: replacing items forgets measured heights; invalidate() recomputes known heights", async () => {
+  setup();
+  const ro = installResizeObserver();
+  try {
+    const items = signal(["a", "b", "c"]);
+    const { host } = render(() => h(VirtualList, { items, estimatedItemHeight: 10, height: 100 }, s => h("i", null, s)));
+    await wait();
+    const top = n => Number(/top:\s*([\d.]+)px/.exec($$('[role="listitem"]', host)[n].getAttribute("style"))[1]);
+    ro.report(host, { a: 40 });
+    await wait();
+    assert.equal(top(1), 40);
+    items.set(["a", "b", "c"]);
+    await wait();
+    assert.equal(top(1), 10, "new array, measurements dropped");
+  } finally { ro.restore(); }
+
+  setup();
+  let tall = false;
+  const rows = [0, 1, 2];
+  const { host } = render(() => h(VirtualList, { items: rows, itemHeight: i => (tall && i === 0 ? 50 : 10), height: 100 }, n => h("i", null, n)));
+  await wait();
+  const list = $('[role="list"]', host);
+  assert.match($('[data-slot="spacer"]', host).getAttribute("style"), /height:\s*30px/);
+  tall = true;
+  list.invalidate();
+  await wait();
+  assert.match($('[data-slot="spacer"]', host).getAttribute("style"), /height:\s*70px/);
+});
