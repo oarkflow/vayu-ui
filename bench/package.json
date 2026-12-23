@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@oarkflow/lithe": "1.1.9",
+    "@oarkflow/lithe": "1.1.13",
     "@solidjs/h": "2.0.3",
-    "@solidjs/web": "2.0.5",
+    "@solidjs/web": "2.0.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "solid-js": "2.0.5",
-    "svelte": "5.61.1",
+    "solid-js": "2.0.6",
+    "svelte": "5.62.0",
     "vue": "3.5.48"
   }
 }
