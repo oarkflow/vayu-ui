@@ -62,7 +62,7 @@ export function ButtonsDemo() {
       <Demo title="className, like shadcn/ui" note="className (or class) goes on every component and every part. Your classes win over the theme: conflicting utilities are replaced, not stacked.">
         <div class={row}>
           <UIButton>Theme default</UIButton>
-          <UIButton className="bg-emerald-600 hover:bg-emerald-700 rounded-full px-8">bg, hover, radius, padding replaced</UIButton>
+          <UIButton className="bg-emerald-700 hover:bg-emerald-800 rounded-full px-8">bg, hover, radius, padding replaced</UIButton>
           <UIButton variant="outline" className="border-2 border-purple-500 text-purple-600">outline → purple</UIButton>
           <UIButton size="sm" className="px-6 uppercase tracking-wide shadow-lg">sm + px-6</UIButton>
         </div>
@@ -84,7 +84,7 @@ export function ButtonsDemo() {
       <Demo title="No theme: style it yourself" note="Turn the theme off for a subtree and style purely from outside with data-* / aria-* selectors.">
         <UIProvider config={{ variants: { Button: () => "" } }}>
           <div class={row}>
-            <UIButton class="rounded-md bg-emerald-600 px-3 py-1.5 text-sm text-white data-[disabled]:opacity-40 data-[loading]:animate-pulse">Custom</UIButton>
+            <UIButton class="rounded-md bg-emerald-700 px-3 py-1.5 text-sm text-white data-[disabled]:opacity-40 data-[loading]:animate-pulse">Custom</UIButton>
             <UIButton disabled class="rounded-md bg-emerald-600 px-3 py-1.5 text-sm text-white data-[disabled]:opacity-40">Custom disabled</UIButton>
           </div>
         </UIProvider>

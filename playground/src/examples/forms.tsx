@@ -89,7 +89,7 @@ export function FormsExample() {
         </span>
       </div>
       <Show when={() => result()}>
-        <pre class="overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-green-300">{result}</pre>
+        <pre tabindex="0" class="overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-green-300">{result}</pre>
       </Show>
     </form>
   );

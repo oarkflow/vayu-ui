@@ -1,0 +1,50 @@
+{
+  "vayu": {
+    "create 1,000": 7.5,
+    "update every 10th": 0.9,
+    "swap": 0.3,
+    "select": 0,
+    "clear": 3.3,
+    "create 10,000": 52.2
+  },
+  "lithe": {
+    "create 1,000": 5.6,
+    "update every 10th": 1.2,
+    "swap": 0.2,
+    "select": 0,
+    "clear": 2.9,
+    "create 10,000": 37.4
+  },
+  "solid": {
+    "create 1,000": 8.1,
+    "update every 10th": 1.8,
+    "swap": 0.3,
+    "select": 0,
+    "clear": 2.6,
+    "create 10,000": 59.3
+  },
+  "svelte": {
+    "create 1,000": 7.4,
+    "update every 10th": 3.3,
+    "swap": 3,
+    "select": 0,
+    "clear": 2.2,
+    "create 10,000": 189.1
+  },
+  "vue": {
+    "create 1,000": 5.8,
+    "update every 10th": 2.6,
+    "swap": 3.1,
+    "select": 0,
+    "clear": 2.6,
+    "create 10,000": 34.2
+  },
+  "react": {
+    "create 1,000": 7.6,
+    "update every 10th": 2.2,
+    "swap": 7.4,
+    "select": 0,
+    "clear": 3.3,
+    "create 10,000": 150
+  }
+}

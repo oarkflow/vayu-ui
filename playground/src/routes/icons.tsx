@@ -50,21 +50,21 @@ export default function IconsRoute() {
           <article class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 class="font-medium">Inline with text</h3>
             <p class="flex items-center gap-2 text-sm"><MdHome size={18} /> Home</p>
-            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'import { MdHome } from "vayu/icons/md";\n\n<MdHome size={18} /> Home'}</code></pre>
+            <pre tabindex="0" class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'import { MdHome } from "vayu/icons/md";\n\n<MdHome size={18} /> Home'}</code></pre>
           </article>
           <article class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 class="font-medium">Label icon-only controls</h3>
             <button type="button" aria-label="Open GitHub" class="rounded-lg border border-slate-300 p-2 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
               <FaGithub size={22} />
             </button>
-            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'<button aria-label="Open GitHub">\n  <FaGithub size={22} />\n</button>'}</code></pre>
+            <pre tabindex="0" class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'<button aria-label="Open GitHub">\n  <FaGithub size={22} />\n</button>'}</code></pre>
           </article>
           <article class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
             <h3 class="font-medium">Share consistent defaults</h3>
             <IconContext.Provider value={{ size: 20, className: "text-blue-600" }}>
               <div class="flex items-center gap-4"><FiSearch title="Search" /><MdHome aria-label="Home" /></div>
             </IconContext.Provider>
-            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'<IconContext.Provider value={{ size: 20 }}>\n  <FiSearch /> <MdHome />\n</IconContext.Provider>'}</code></pre>
+            <pre tabindex="0" class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-blue-200"><code>{'<IconContext.Provider value={{ size: 20 }}>\n  <FiSearch /> <MdHome />\n</IconContext.Provider>'}</code></pre>
           </article>
         </div>
       </section>

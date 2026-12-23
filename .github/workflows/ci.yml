@@ -7,13 +7,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: verify (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         node: [22, 24]
+        include:
+          - { os: macos-latest, node: 22 }
+          - { os: windows-latest, node: 22 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,8 +31,65 @@ jobs:
           node-version: ${{ matrix.node }}
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm test:examples
-      - run: pnpm pack:check
-      - if: matrix.node == 22
-        run: pnpm test:browser
+      # Linux: lint, tests, type checks, bundle budgets, README table freshness.
+      - if: runner.os == 'Linux'
+        run: pnpm check
+      # macOS and Windows: portability of the CLI, compiler and runtime.
+      - if: runner.os != 'Linux'
+        run: pnpm lint && pnpm test && pnpm exec tsc -p tsconfig.check.json
+      - if: runner.os == 'Linux' && matrix.node == 22
+        run: pnpm test:coverage
+      - if: runner.os == 'Linux'
+        run: pnpm test:examples
+      - if: runner.os == 'Linux'
+        run: pnpm pack:check
+
+  browsers:
+    name: browser (${{ matrix.browser }} ${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        include:
+          - { browser: webkit, device: iPhone 13 }
+          - { browser: chromium, device: Pixel 7 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright-core install --with-deps ${{ matrix.browser }}
+      # Functional smoke test of both build modes plus axe-core WCAG A/AA scans.
+      - run: pnpm test:browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+          DEVICE: ${{ matrix.device }}
+
+  perf:
+    name: real-browser benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:lib
+      - run: pnpm exec playwright-core install --with-deps chromium
+      # Shared runners are noisy: this only catches gross regressions
+      # (Vayu more than 4x slower than the fastest framework on an operation).
+      - run: pnpm bench:browser
+        env:
+          BENCH_MAX_RATIO: "4"
+          BENCH_RUNS: "3"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-benchmark
+          path: bench/browser-results.chromium.*

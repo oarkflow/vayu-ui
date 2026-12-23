@@ -66,7 +66,7 @@ export default function App() {
                 </Card>
               )}
             />
-            <footer class="pb-8 text-center text-xs text-slate-400">Edit playground/src/App.tsx and save — HMR swaps components in place and regenerates utility CSS.</footer>
+            <footer class="pb-8 text-center text-xs text-slate-600 dark:text-slate-400">Edit playground/src/App.tsx and save — HMR swaps components in place and regenerates utility CSS.</footer>
           </main>
         </div>
       </div>
