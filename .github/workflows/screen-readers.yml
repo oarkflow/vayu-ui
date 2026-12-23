@@ -28,7 +28,7 @@ jobs:
           node-version: 22
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - uses: guidepup/setup-action@0.17.0
+      - uses: guidepup/setup-action@0.21.0
         with:
           record: true
       - run: pnpm test:sr:real
