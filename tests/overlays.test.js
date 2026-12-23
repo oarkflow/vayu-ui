@@ -340,3 +340,22 @@ test("Toaster: hovering pauses auto-dismiss, including toasts added while paused
   await wait(1100);
   assert.equal($$("li").length, 0, "resumed: dismissed after remaining time (min 1s)");
 });
+
+test("Dialog returns focus to its trigger even when the trigger was never focused (Safari click behaviour)", async () => {
+  setup();
+  render(() => h(Dialog, null, () => [
+    h(DialogTrigger, null, "Open"),
+    h(DialogContent, null, () => [h(DialogTitle, null, "T"), h(DialogClose, null, "Close")]),
+  ]));
+  const trigger = $('[data-slot="trigger"]');
+  // Safari/WebKit: a mouse click activates the button without focusing it.
+  document.body.focus?.();
+  click(trigger);
+  await wait();
+  assert.ok($('[role="dialog"]'));
+  assert.notEqual(document.activeElement, trigger);
+  click($('[data-slot="close"]'));
+  await wait(20);
+  assert.equal($('[role="dialog"]'), null);
+  assert.equal(document.activeElement, trigger, "focus restored to the trigger, not the body");
+});

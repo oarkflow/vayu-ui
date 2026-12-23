@@ -103,7 +103,7 @@ export function DialogContent(props: any) {
     document.addEventListener("keydown", onKey);
     const init = typeof props.initialFocus === "string" ? panel.querySelector<HTMLElement>(props.initialFocus)
       : props.initialFocus || panel.querySelector<HTMLElement>("[data-autofocus]");
-    const release = modal ? trapFocus(panel, { initialFocus: init, restore: true }) : (() => { (init || focusableIn(panel)[0] || panel).focus?.(); return () => d.trigger.el?.focus(); })();
+    const release = modal ? trapFocus(panel, { initialFocus: init, restore: true, returnTo: () => d.trigger.el }) : (() => { (init || focusableIn(panel)[0] || panel).focus?.(); return () => d.trigger.el?.focus(); })();
     return () => { document.removeEventListener("keydown", onKey); release(); unlock(); restoreAria(); };
   });
   return null;

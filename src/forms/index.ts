@@ -346,6 +346,9 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         if (shouldValidate("blur")) validateField(name);
       },
       disabled: registerOptions.disabled,
+      // Expose validation state to assistive technology (spread onto the input).
+      "aria-invalid": () => (errors()[name] ? "true" : undefined),
+      "aria-required": registerOptions.required ? "true" : undefined,
     };
   }
 

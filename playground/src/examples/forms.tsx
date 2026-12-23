@@ -28,9 +28,10 @@ export function FormsExample() {
             {...register("name", { required: "Name is required", minLength: { value: 2, message: "At least 2 characters" } })}
             class={inputClass}
             placeholder="Ada"
+            aria-describedby={() => (formState.errors().name ? "name-error" : undefined)}
           />
           <Show when={() => formState.errors().name}>
-            <span class={errorClass}>{() => formState.errors().name?.message}</span>
+            <span id="name-error" role="alert" class={errorClass}>{() => formState.errors().name?.message}</span>
           </Show>
         </label>
         <label class="block">
@@ -39,9 +40,10 @@ export function FormsExample() {
             {...register("email", { required: "Email is required", pattern: emailPattern })}
             class={inputClass}
             placeholder="ada@example.com"
+            aria-describedby={() => (formState.errors().email ? "email-error" : undefined)}
           />
           <Show when={() => formState.errors().email}>
-            <span class={errorClass}>{() => formState.errors().email?.message}</span>
+            <span id="email-error" role="alert" class={errorClass}>{() => formState.errors().email?.message}</span>
           </Show>
         </label>
       </div>

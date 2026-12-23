@@ -16,7 +16,15 @@ export function focusableIn(container: Element): HTMLElement[] {
  * Keep Tab/Shift+Tab inside `container`, focus the first control (or the
  * container), and restore the previously focused element on release.
  */
-export function trapFocus(container: HTMLElement, options: { restore?: boolean; initialFocus?: HTMLElement | null } = {}): () => void {
+export function trapFocus(container: HTMLElement, options: {
+  restore?: boolean;
+  initialFocus?: HTMLElement | null;
+  /**
+   * Element to focus on release. Preferred over the previously focused element, which is
+   * wrong in Safari/WebKit where clicking a button does not focus it (the body was active).
+   */
+  returnTo?: () => HTMLElement | null | undefined;
+} = {}): () => void {
   const previous = document.activeElement as HTMLElement | null;
   if (!container.hasAttribute("tabindex")) container.setAttribute("tabindex", "-1");
   const onKey = (e: KeyboardEvent) => {
@@ -32,7 +40,8 @@ export function trapFocus(container: HTMLElement, options: { restore?: boolean; 
   (options.initialFocus || focusableIn(container)[0] || container).focus({ preventScroll: true });
   return () => {
     document.removeEventListener("keydown", onKey, true);
-    if (options.restore !== false && previous && previous.isConnected) previous.focus({ preventScroll: true });
+    const target = options.returnTo?.() || previous;
+    if (options.restore !== false && target && target.isConnected) target.focus({ preventScroll: true });
   };
 }
 

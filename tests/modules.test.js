@@ -301,3 +301,22 @@ test("history router changes the URL and handles back/forward", async () => {
   assert.equal(window.location.pathname, "/");
   assert.match(root.textContent, /Home/);
 });
+
+test("useForm register() exposes aria-invalid reactively and aria-required", async () => {
+  const { useForm } = await import("../dist/forms.js");
+  const { createRoot } = await import("../dist/index.js");
+  await createRoot(async dispose => {
+    const { register, handleSubmit, formState, setValue } = useForm({ defaultValues: { email: "" } });
+    const props = register("email", { required: "Email is required" });
+    assert.equal(props["aria-required"], "true");
+    assert.equal(props["aria-invalid"](), undefined, "valid before validation");
+    await handleSubmit(() => {})();
+    assert.ok(formState.errors().email);
+    assert.equal(props["aria-invalid"](), "true", "invalid after a failed submit");
+    setValue("email", "a@b.c");
+    await handleSubmit(() => {})();
+    assert.equal(props["aria-invalid"](), undefined, "cleared once valid");
+    assert.equal(register("optional")["aria-required"], undefined);
+    dispose();
+  });
+});
