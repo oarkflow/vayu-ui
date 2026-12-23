@@ -78,6 +78,10 @@ accessor) **or** `defaultValue`/`defaultOpen`/… , plus an `on…Change` callba
 | `TimeField`, `TimePicker` | segmented spinbuttons (digits, arrows, AM/PM), `hourCycle`, `granularity`, `minuteStep`, `min`/`max`; TimePicker adds column popup |
 | `Slider` | number or `number[]` (range), `step`, `minStepsBetweenThumbs`, `marks`, vertical/inverted/RTL, pointer drag + keyboard |
 | `Combobox` | `items`, filtering (or `filter={false}` for server search), groups, `multiple` chips, `allowCustomValue`, `loading`, `clearable` |
+| `Pagination` | `page defaultPage pageCount onPageChange siblingCount boundaryCount labels`; constant-width range with ellipses (`paginationRange()`), `aria-current="page"` |
+| `DataTable` | `columns rows getRowKey sort defaultSort onSortChange pageSize page caption empty`; click-to-sort headers with `aria-sort`, stable sort, row DOM reused per key, built-in `Pagination` |
+| `VirtualList` | `items itemHeight height overscan label`; fixed-height windowing (only visible rows in the DOM), `aria-posinset/setsize`, `el.scrollToIndex(i, align)` |
+| `Drawer` + `DrawerTrigger DrawerContent DrawerTitle DrawerDescription DrawerClose` | a `Dialog` that docks to an edge: `<DrawerContent side="left｜right｜top｜bottom">` (default right) |
 | `MultiSelect` | dropdown checklist with search, chips (+N), `selectAll`, `max`, `clearable`, `name` |
 
 Primitives: `variants slotVariants configureUI UIProvider useComponent useControllable
@@ -85,6 +89,12 @@ forwardProps mergeProps mergeClasses nextIndex createTypeahead computePosition a
 trapFocus focusableIn FocusTrap`.
 
 ## Notes
+
+- `VirtualList` assumes fixed row heights and reads `items` reactively: replacing the array
+  rebuilds the visible rows, scrolling reuses them. Give `height` as a number (px) or any CSS
+  length, which is measured with `ResizeObserver`. Dynamic row heights are not supported.
+- `DataTable` sorts a copy of `rows` and never mutates it. Pass `getRowKey` so sorting and
+  paging move existing rows instead of re-creating them.
 
 - Hyperscript (`h()`) users: pass compound children as functions (`() => […]`) so they are
   created inside the parent's context. Compiled JSX does this automatically.

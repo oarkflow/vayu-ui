@@ -18,6 +18,7 @@ export {
 export { Tabs, TabsList, Tab, TabsPanel } from "./tabs.js";
 export {
   Dialog, AlertDialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose,
+  Drawer, DrawerTrigger, DrawerContent, DrawerTitle, DrawerDescription, DrawerClose,
   Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose,
   Tooltip, TooltipTrigger, TooltipContent,
 } from "./overlay.js";
@@ -28,6 +29,10 @@ export {
 export { createToaster, Toaster } from "./toast.js";
 export type { Toaster as ToasterApi, ToastOptions, ToastItem } from "./toast.js";
 export { FocusTrap, trapFocus, focusableIn } from "./focus.js";
+export { Pagination, paginationRange, VirtualList, DataTable, compareValues } from "./data.js";
+export type {
+  PaginationProps, PaginationItem, VirtualListProps, VirtualListElement, DataColumn, DataTableProps, DataTableSort,
+} from "./data.js";
 export { Calendar } from "./calendar.js";
 export type { CalendarDayState } from "./calendar.js";
 export {

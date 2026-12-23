@@ -1,7 +1,7 @@
 // Dialog, AlertDialog, Popover, Tooltip — headless, portalled overlays.
 import {
   h, signal, createEffect, onCleanup, untrack, createContext, useContext, useComponent, useControllable,
-  forwardProps, read, isBrowser, useId, useDismiss, autoPosition, mountPortal, lockScroll, hideOthers,
+  forwardProps, read, isBrowser, useId, autoPosition, mountPortal, lockScroll, hideOthers,
   assignRef, mergeClasses, type Placement,
 } from "./core.js";
 import { trapFocus, focusableIn } from "./focus.js";
@@ -107,6 +107,20 @@ export function DialogContent(props: any) {
     return () => { document.removeEventListener("keydown", onKey); release(); unlock(); restoreAria(); };
   });
   return null;
+}
+
+/**
+ * Drawer: a Dialog that slides in from an edge. Same parts, focus trap, scroll
+ * lock and Escape handling; the content gets `data-side="left|right|top|bottom"`
+ * (default "right") for positioning. Use `<DrawerContent side="left">`.
+ */
+export const Drawer = Dialog;
+export const DrawerTrigger = DialogTrigger;
+export const DrawerTitle = DialogTitle;
+export const DrawerDescription = DialogDescription;
+export const DrawerClose = DialogClose;
+export function DrawerContent(props: any) {
+  return DialogContent({ ...props, side: undefined, "data-side": read(props.side) ?? "right" });
 }
 
 export function DialogTitle(props: any) {

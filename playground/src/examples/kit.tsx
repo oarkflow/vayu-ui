@@ -3,6 +3,7 @@ import { InputsKit } from "./kit/inputs";
 import { PickersKit } from "./kit/pickers";
 import { SelectionKit } from "./kit/selection";
 import { OverlaysKit } from "./kit/overlays";
+import { DataKit } from "./kit/data";
 
 const ACCENTS: Array<[string, string]> = [["Blue", "#2563eb"], ["Violet", "#7c3aed"], ["Emerald", "#059669"], ["Rose", "#e11d48"], ["Amber", "#d97706"]];
 
@@ -41,12 +42,13 @@ export function KitExample() {
         </div>
         <Tabs defaultValue="inputs" variant="pills" keepMounted={false}>
           <TabsList aria-label="Kit sections">
-            <Tab value="inputs">Inputs</Tab><Tab value="pickers">Date &amp; time</Tab><Tab value="selection">Selection</Tab><Tab value="overlays">Overlays &amp; navigation</Tab>
+            <Tab value="inputs">Inputs</Tab><Tab value="pickers">Date &amp; time</Tab><Tab value="selection">Selection</Tab><Tab value="overlays">Overlays &amp; navigation</Tab><Tab value="data">Data</Tab>
           </TabsList>
           <TabsPanel value="inputs"><InputsKit /></TabsPanel>
           <TabsPanel value="pickers"><PickersKit /></TabsPanel>
           <TabsPanel value="selection"><SelectionKit /></TabsPanel>
           <TabsPanel value="overlays"><OverlaysKit /></TabsPanel>
+          <TabsPanel value="data"><DataKit /></TabsPanel>
         </Tabs>
       </div>
     </KitProvider>
