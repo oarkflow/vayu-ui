@@ -122,7 +122,7 @@ export function renderIcon(tree: IconTree, props: IconProps = {}) {
     return h("svg", attrs, children, props.children);
   }
   // template() claims an existing server SVG when hydrating.
-  const svg: SVGSVGElement = template("<svg></svg>");
+  const svg: SVGSVGElement = template("<svg></svg>", true);
   svg.replaceChildren(...children);
   for (const name of svg.getAttributeNames()) if (!(name in attrs)) svg.removeAttribute(name);
   for (const [key, value] of Object.entries(attrs)) applyProp(svg, key, value);

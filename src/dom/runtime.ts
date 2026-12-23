@@ -87,7 +87,7 @@ export function applyProp(el: any, key: any, value: any) {
   if (key.startsWith("on") && key.length > 2) {
     const event = key.slice(2).toLowerCase();
     if (typeof value === "function") on(el, event, value);
-    else if (value && value.__vayuAction) {
+    else if (value?.__vayuAction) {
       el.setAttribute(`data-vayu-on${event}`, value.__vayuAction);
       if (value.args !== undefined) el.setAttribute("data-vayu-args", JSON.stringify(value.args));
     }
@@ -254,7 +254,7 @@ function claimCandidate(tag: any) {
     claimSlot.used.add(el);
     return el;
   }
-  if (hydrationState && hydrationState.roots.length) {
+  if (hydrationState?.roots.length) {
     return hydrationState.roots.shift();
   }
   return null;
@@ -324,11 +324,11 @@ function adoptSlotValue(parent: any, anchor: any, current: any, value: any) {
 /** Compiler runtime (hydrate mode): reactive slot claiming SSR nodes. */
 export function insertClaim(root: any, id: any, value: any) {
   const slot = findSlot(root, id);
-  if (!slot || !slot.end) {
+  if (!slot?.end) {
     if (hydrationState) noteMismatch();
     return insert(root, value);
   }
-  const fn = value && value.__vayuDynamic ? value.fn : value;
+  const fn = value?.__vayuDynamic ? value.fn : value;
   if (typeof fn !== "function") {
     return adoptSlotValue(slot.parent, slot.end, slot.nodes, fn);
   }
@@ -363,7 +363,7 @@ function claimSlotEffect(slot: any, fn: any) {
 /** Compiler runtime (hydrate mode): one-shot component slot claiming. */
 export function insertClaimOnce(root: any, id: any, thunk: any) {
   const slot = findSlot(root, id);
-  if (!slot || !slot.end) {
+  if (!slot?.end) {
     if (hydrationState) noteMismatch();
     return insert(root, thunk());
   }
@@ -373,23 +373,81 @@ export function insertClaimOnce(root: any, id: any, thunk: any) {
   try { v = thunk(); } finally { claimSlot = prevSlot; }
   // Control-flow components (Show/Switch/For/Suspense) return dynamic
   // descriptors: keep the slot reactive, claiming on first evaluation.
-  if (v && v.__vayuDynamic) return claimSlotEffect(slot, v.fn);
+  if (v?.__vayuDynamic) return claimSlotEffect(slot, v.fn);
   return adoptSlotValue(slot.parent, slot.end, slot.nodes, v);
 }
 
 const templateCache: any = new Map();
-/** Compiler runtime: parse static HTML once, clone per instance. */
-export function template(html: any) {
+
+const SLOT_OPEN = /^vb:\d+$/;
+const SLOT_CLOSE = /^\/vb:\d+$/;
+/** Children that matter for structure: elements, text and slot markers. */
+function structuralChildren(node: any): any[] {
+  const out: any[] = [];
+  for (const child of node.childNodes) {
+    if (child.nodeType === 8 && !SLOT_OPEN.test(child.data) && !SLOT_CLOSE.test(child.data)) continue;
+    out.push(child);
+  }
+  return out;
+}
+/**
+ * True when the server element has the same static shape as the client
+ * template: same tags in the same order, no extra or missing nodes, and
+ * every slot marker pair present. Slot contents are dynamic and skipped.
+ * Text content and attributes are not compared (they are bound or claimed).
+ */
+function sameShape(server: any, client: any): boolean {
+  if (server.nodeType !== client.nodeType) return false;
+  if (client.nodeType === 1 && server.localName !== client.localName) return false;
+  if (client.nodeType !== 1) return true;
+  const want = structuralChildren(client);
+  const have = structuralChildren(server);
+  let at = 0;
+  for (const c of want) {
+    if (c.nodeType === 8) {
+      if (!SLOT_OPEN.test(c.data)) continue; // closing markers are consumed with their opener
+      const s = have[at++];
+      if (s?.nodeType !== 8 || s.data !== c.data) return false;
+      const close = "/" + c.data;
+      let depth = 1;
+      while (depth > 0) {
+        const n = have[at++];
+        if (!n) return false;
+        if (n.nodeType === 8) {
+          if (SLOT_OPEN.test(n.data)) depth++;
+          else if (n.data === close || SLOT_CLOSE.test(n.data)) depth--;
+        }
+      }
+      continue;
+    }
+    const s = have[at++];
+    if (!s || !sameShape(s, c)) return false;
+  }
+  return at === have.length;
+}
+function clientShape(html: any) {
+  cloneTemplate(html); // populates the cache
+  return templateCache.get(html).content.firstChild;
+}
+
+/**
+ * Compiler runtime: parse static HTML once, clone per instance. When hydrating,
+ * a server element is only claimed if it has the same static shape as the
+ * template; otherwise it is replaced by a fresh clone and counted as a mismatch.
+ * Pass `shell = true` for templates whose children are filled in afterwards
+ * (such as SVG icons), which skips the shape comparison.
+ */
+export function template(html: any, shell = false) {
   if (hydrationState || claimSlot) {
     const tag = (html.match(/^<([a-zA-Z][\w-]*)/) || [])[1];
     const candidate = claimCandidate(tag);
-    if (candidate && tag && candidate.tagName.toLowerCase() === tag.toLowerCase()) {
+    if (candidate && tag && candidate.tagName.toLowerCase() === tag.toLowerCase() && (shell || !hydrationState?.shape || hydrationState.shape(candidate, html))) {
       if (hydrationState) hydrationState.claimed.add(candidate);
       return candidate;
     }
     if (hydrationState) noteMismatch(hydrationState, `template ${tag} candidate ${candidate ? candidate.tagName : "none"} slot ${claimSlot ? claimSlot.nodes.map((n: any) =>n.nodeName).join(",") : "none"}`);
     const clone = cloneTemplate(html);
-    if (candidate && candidate.parentNode) candidate.parentNode.replaceChild(clone, candidate);
+    if (candidate?.parentNode) candidate.parentNode.replaceChild(clone, candidate);
     return clone;
   }
   return cloneTemplate(html);
@@ -420,7 +478,7 @@ function toNodes(value: any, out: any = []) {
   // lose focus and listeners). Hydration keeps the eager path it relies on.
   // "Claiming" only matters when there are real SSR nodes to adopt. Hydrate-compiled
   // output also runs in plain client renders, where claimSlot exists but is empty.
-  if (!hydrationState && !(claimSlot && claimSlot.nodes.length)) {
+  if (!hydrationState && !(claimSlot?.nodes.length)) {
     if (value.__vayuDynamic) { out.push(...slot(value.fn)); return out; }
     if (typeof value === "function") { out.push(...slot(value)); return out; }
   }
@@ -481,7 +539,7 @@ function resolveDescriptor(d: any) {
  * Function values become a fine-grained effect that swaps only its own nodes.
  */
 export function insert(parent: any, value: any, marker: any = null) {
-  if (value && value.__vayuDynamic) return insert(parent, value.fn, marker);
+  if (value?.__vayuDynamic) return insert(parent, value.fn, marker);
   if (Array.isArray(value)) {
     for (const item of value) insert(parent, item, marker);
     return marker;
@@ -600,7 +658,7 @@ export function Switch(props: any) {
     const rawChildren = props.children;
     const children = Array.isArray(rawChildren) ? rawChildren : [rawChildren];
     for (const child of children) {
-      if (child && child.__vayuMatch) {
+      if (child?.__vayuMatch) {
         const when = typeof child.when === "function" ? child.when() : child.when;
         if (when) { const cc = child.children; return typeof cc === "function" ? cc(() => when) : cc; }
       }
@@ -908,7 +966,7 @@ export function For(props: any) {
 
 function lisKeep(seq: any) {
   // Longest increasing subsequence over existing (seq >= 0) entries.
-  const idx: any = [];
+  const _idx: any = [];
   const prev = new Array(seq.length).fill(-1);
   const tails: any = [];
   for (let i = 0; i < seq.length; i++) {
@@ -1051,6 +1109,8 @@ export function hydrate(component: any, container: Element): (() => void) & { mi
     roots: [...container.children],
     mismatches: 0,
     claimed: new Set(),
+    // Only reachable from hydrate(), so apps that never hydrate tree-shake it away.
+    shape: (server: any, html: any) => sameShape(server, clientShape(html)),
   };
   const owner = createOwner();
   let node: any;
@@ -1215,7 +1275,7 @@ function renderHotInstance(entry: any, instance: any, initial = false) {
   // Restore named-signal state into the new implementation.
   for (const [name, value] of snapshot) {
     const sig = __namedSignals.get(name);
-    if (sig && sig.set && sig.peek() !== value) sig.set(value);
+    if (sig?.set && sig.peek() !== value) sig.set(value);
   }
 }
 
