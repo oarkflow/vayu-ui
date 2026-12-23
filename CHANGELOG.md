@@ -10,8 +10,10 @@ ones and counted in `dispose.mismatches`. New tests cover mount/dispose leaks, h
 eight hydration-mismatch shapes and compiler fuzzing (random JSX in every target/mode,
 truncated and garbage input).
 
+**Accessibility testing.** A virtual screen reader now walks the playground in Chromium, Firefox and WebKit (`pnpm test:sr`), and a Guidepup harness can drive real VoiceOver/NVDA (`pnpm test:sr:real`, manual workflow; see docs/accessibility.md). Fixes it found: `register()` now sets `aria-invalid`/`aria-required`; Dialog/Drawer return focus to the trigger in Safari (a click does not focus a button there); Pagination glyphs are no longer spoken.
+
 **Components.** `Pagination` (+ `paginationRange`), `DataTable` (sorting, paging, stable,
-keyed rows), `VirtualList` (fixed-height windowing, `scrollToIndex`) and `Drawer` (edge-docked
+keyed rows), `VirtualList` (windowing with fixed, per-row or auto-measured row heights, scroll anchoring, `scrollToIndex`) and `Drawer` (edge-docked
 Dialog), with styled-kit CSS and a playground "Data" tab.
 
 **Accessibility.** The kit's muted text colour now meets WCAG AA contrast on muted

@@ -216,7 +216,9 @@ pnpm lint         # Biome lint
 pnpm test         # framework, component and robustness tests (leaks, hydration, fuzzing)
 pnpm test:coverage # same, with coverage thresholds
 pnpm check        # lint, tests, TypeScript consumer checks, size budgets, README table freshness
-pnpm test:browser # both build modes + axe-core a11y scans (BROWSER=chromium|firefox|webkit)
+pnpm test:browser # both build modes + axe-core a11y scans (BROWSER=chromium|firefox|webkit, DEVICE="iPhone 13")
+pnpm test:sr      # virtual screen reader over the playground in a real browser
+pnpm test:sr:real # real VoiceOver/NVDA via Guidepup (takes over the machine; see docs/accessibility.md)
 pnpm pack:check   # verify the tarball, CLI exports and consumer types
 pnpm bench        # bundle sizes + row operations vs React/Solid/Vue/Svelte (happy-dom)
 pnpm bench:browser # the same row operations in a real browser (bench/browser-results.*.md)
@@ -244,7 +246,7 @@ pnpm release      # guided publish: login/version checks, pack preview, confirm,
 - Hydration validates each claimed element's static shape against the client template and
   replaces mismatching subtrees with fresh nodes (counted in `dispose.mismatches`); it does
   not compare text content or attributes, which are bound on the client.
-- `VirtualList` supports fixed row heights only.
+- Screen-reader coverage is a virtual screen reader in three browser engines plus a Guidepup harness for real VoiceOver/NVDA that runs on demand ([docs/accessibility.md](docs/accessibility.md)); a human pass with real assistive technology is still part of releasing.
 
 ## License
 

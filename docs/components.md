@@ -80,7 +80,7 @@ accessor) **or** `defaultValue`/`defaultOpen`/… , plus an `on…Change` callba
 | `Combobox` | `items`, filtering (or `filter={false}` for server search), groups, `multiple` chips, `allowCustomValue`, `loading`, `clearable` |
 | `Pagination` | `page defaultPage pageCount onPageChange siblingCount boundaryCount labels`; constant-width range with ellipses (`paginationRange()`), `aria-current="page"` |
 | `DataTable` | `columns rows getRowKey sort defaultSort onSortChange pageSize page caption empty`; click-to-sort headers with `aria-sort`, stable sort, row DOM reused per key, built-in `Pagination` |
-| `VirtualList` | `items itemHeight height overscan label`; fixed-height windowing (only visible rows in the DOM), `aria-posinset/setsize`, `el.scrollToIndex(i, align)` |
+| `VirtualList` | `items itemHeight｜(i,item)=>px estimatedItemHeight height overscan label`; windowing with fixed, known or measured row heights, `aria-posinset/setsize`, `el.scrollToIndex(i, align)`, `el.invalidate()` |
 | `Drawer` + `DrawerTrigger DrawerContent DrawerTitle DrawerDescription DrawerClose` | a `Dialog` that docks to an edge: `<DrawerContent side="left｜right｜top｜bottom">` (default right) |
 | `MultiSelect` | dropdown checklist with search, chips (+N), `selectAll`, `max`, `clearable`, `name` |
 
@@ -90,9 +90,14 @@ trapFocus focusableIn FocusTrap`.
 
 ## Notes
 
-- `VirtualList` assumes fixed row heights and reads `items` reactively: replacing the array
-  rebuilds the visible rows, scrolling reuses them. Give `height` as a number (px) or any CSS
-  length, which is measured with `ResizeObserver`. Dynamic row heights are not supported.
+- `VirtualList` reads `items` reactively: replacing the array rebuilds the visible rows (and drops
+  measurements), scrolling reuses them. Give `height` as a number (px) or any CSS length (measured
+  with `ResizeObserver`). Row heights come in three forms: `itemHeight={32}` (uniform, O(1) math),
+  `itemHeight={(index, item) => px}` (known per row, prefix sums) and no `itemHeight` with
+  `estimatedItemHeight={64}` (unknown: rows are measured at their natural height and the scroll
+  position stays put when rows above the viewport change size). Call `el.invalidate()` after
+  changes the list cannot see, such as mutating `items` in place. Variable heights keep an
+  O(rows) offset table, which is fine up to hundreds of thousands of rows.
 - `DataTable` sorts a copy of `rows` and never mutates it. Pass `getRowKey` so sorting and
   paging move existing rows instead of re-creating them.
 

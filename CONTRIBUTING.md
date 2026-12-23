@@ -19,6 +19,8 @@ Use pnpm only; do not commit `package-lock.json` or `yarn.lock`.
 | `pnpm test:coverage` | Tests with a coverage threshold |
 | `pnpm check` | Tests, type checks, size budgets |
 | `pnpm test:examples` | Example apps |
+| `pnpm test:sr` | Virtual screen-reader checks in a real browser |
+| `pnpm test:sr:real` | Real VoiceOver/NVDA (takes over the machine, see docs/accessibility.md) |
 | `pnpm test:browser` | Playground in a real browser (set `BROWSER=chromium\|firefox\|webkit`) |
 | `pnpm bench:browser` | Real-browser row benchmark |
 | `pnpm pack:check` | Verify the tarball as a consumer sees it |
