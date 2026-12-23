@@ -6,3 +6,5 @@ coverage/
 .DS_Store
 *.tgz
 .smoke-dist/
+.sr-dist/
+.sr-real-dist/

@@ -112,7 +112,9 @@
     "lint": "biome lint",
     "test:coverage": "pnpm build:lib && node --expose-gc --test --experimental-test-coverage --test-coverage-include='dist/**' --test-coverage-exclude='dist/icons/**' --test-coverage-lines=82 --test-coverage-functions=80 --test-coverage-branches=75 tests/*.test.js",
     "bench:browser": "node bench/browser-run.mjs",
-    "bench:readme": "node scripts/update-readme-bench.mjs"
+    "bench:readme": "node scripts/update-readme-bench.mjs",
+    "test:sr": "pnpm build:lib && node scripts/screen-reader-smoke.mjs",
+    "test:sr:real": "pnpm build:lib && node scripts/screen-reader-real.mjs"
   },
   "peerDependencies": {
     "typescript": ">=5.0"
@@ -124,6 +126,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@guidepup/guidepup": "^0.41.1",
+    "@guidepup/virtual-screen-reader": "^0.33.0",
     "@types/node": "26.6.12",
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",

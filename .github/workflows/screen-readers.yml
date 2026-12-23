@@ -1,0 +1,36 @@
+name: Real screen readers
+
+# Drives VoiceOver (macOS) and NVDA (Windows) with Guidepup. Manual only: these
+# runners take over audio and accessibility settings and are slower and flakier
+# than the regular suite. Start it from the Actions tab before releases.
+# Transcripts are uploaded as artifacts for human review.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-screen-reader:
+    name: ${{ matrix.reader }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, reader: VoiceOver }
+          - { os: windows-latest, reader: NVDA }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: guidepup/setup-action@0.17.0
+        with:
+          record: true
+      - run: pnpm test:sr:real
+        env:
+          SR_REPORT: "1"   # print transcripts; switch to strict once the phrases are reviewed

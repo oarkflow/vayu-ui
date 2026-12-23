@@ -68,6 +68,11 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           DEVICE: ${{ matrix.device }}
+      # What a (virtual) screen reader would say, plus dialog focus management.
+      - run: pnpm test:sr
+        env:
+          BROWSER: ${{ matrix.browser }}
+          DEVICE: ${{ matrix.device }}
 
   perf:
     name: real-browser benchmark
