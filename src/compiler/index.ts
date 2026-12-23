@@ -34,7 +34,7 @@ function decodeJsxEntities(s: string): string {
       const cp = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : all;
     }
-    return Object.prototype.hasOwnProperty.call(JSX_ENTITIES, e) ? JSX_ENTITIES[e] : all;
+    return Object.hasOwn(JSX_ENTITIES, e) ? JSX_ENTITIES[e] : all;
   });
 }
 function cleanJsxText(text: any) {

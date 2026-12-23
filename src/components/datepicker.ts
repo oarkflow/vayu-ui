@@ -119,7 +119,7 @@ export interface DatePickerProps extends VayuComponentBaseProps {
 }
 export function DatePicker(props: DatePickerProps) {
   const c = useComponent("DatePicker", props, { placement: "bottom-start", closeOnSelect: true, numberOfMonths: 1, placeholder: "" }, ["variant", "size"]);
-  const { locale, min, max, allowed, calendarProps } = commonDateProps(c, props);
+  const { locale, allowed, calendarProps } = commonDateProps(c, props);
   const [value, setValue] = useControllable<Date | null>({
     value: () => read(props.value), defaultValue: read(props.defaultValue) ?? null, onChange: v => props.onValueChange?.(v),
   });

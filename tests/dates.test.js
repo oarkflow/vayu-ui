@@ -4,7 +4,7 @@ import { h, signal } from "../dist/index.js";
 import {
   Calendar, TimeField, TimePicker,
   addMonths, addYears, addDays, monthMatrix, parseDateInput, parseTimeInput, parseTime, formatTime, startOfWeek, localeWeekStart,
-  weekdayNames, toISODate, parseISODate, diffDays, compareDay, isBetweenDays, formatDate, resetUI,
+  weekdayNames, toISODate, parseISODate, diffDays, compareDay, isBetweenDays, resetUI,
 } from "../dist/components.js";
 import { setup, $, $$, press, click, render, wait, pointer } from "./helpers/ui.js";
 

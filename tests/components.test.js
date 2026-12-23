@@ -7,7 +7,7 @@ import {
   Tabs, TabsList, Tab, TabsPanel, Progress, Separator, Avatar,
   configureUI, resetUI, UIProvider, variants,
 } from "../dist/components.js";
-import { setup, wait, $, $$, press, click, render } from "./helpers/ui.js";
+import { setup, $, $$, press, click, render } from "./helpers/ui.js";
 
 // Never hand DOM nodes to assert.equal: on failure Node deep-inspects the whole document (huge memory).
 const gone = (el, msg) => assert.ok(el === null, msg);

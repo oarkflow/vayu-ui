@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["src/**", "scripts/**", "bin/**", "tests/**", "!src/kit", "!**/*.d.ts"] },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "suspicious": { "noExplicitAny": "off", "noAssignInExpressions": "off", "noConfusingVoidType": "off", "noDoubleEquals": "off", "noImplicitAnyLet": "off", "useIterableCallbackReturn": "off" },
+      "style": { "noNonNullAssertion": "off", "useTemplate": "off", "noParameterAssign": "off" },
+      "a11y": { "useButtonType": "off" },
+      "complexity": { "noForEach": "off", "useLiteralKeys": "off", "noCommaOperator": "off", "noBannedTypes": "off" },
+      "correctness": { "noUnusedFunctionParameters": "off", "noUnusedVariables": "warn" }
+    }
+  }
+}

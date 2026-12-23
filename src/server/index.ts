@@ -81,7 +81,7 @@ async function* renderNode(node: any, out: string[], owner: Owner, signal?: Abor
       if (key === "children" || key === "ref" || key === "innerHTML" || key === "textContent") continue;
       let value = props[key];
       if (/^on/i.test(key)) {
-        if (value && value.__vayuAction) {
+        if (value?.__vayuAction) {
           attrs += ` data-vayu-on${key.slice(2).toLowerCase()}="${escapeAttr(value.__vayuAction)}"`;
           if (value.args !== undefined) attrs += ` data-vayu-args="${escapeAttr(JSON.stringify(value.args))}"`;
         }
@@ -260,7 +260,7 @@ export async function handleServerFn(request: any, pathname: any, options: { all
   try {
     const result = await handler(...args, { request });
     return json({ result: result ?? null });
-  } catch (err: any) {
+  } catch (_err: any) {
     return json({ error: "Server function failed" }, 500);
   }
 }

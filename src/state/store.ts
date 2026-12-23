@@ -35,7 +35,7 @@ export function createStore(initial: any) {
         return isWrappable(value) ? wrap(value) : value;
       },
       set(t: any, key: any, value: any) {
-        const raw = value && value.__vayuRaw ? value.__vayuRaw : value;
+        const raw = value?.__vayuRaw ? value.__vayuRaw : value;
         const prev = t[key];
         const ok = Reflect.set(t, key, raw);
         if (!Object.is(prev, raw)) {
@@ -83,7 +83,7 @@ export function createStore(initial: any) {
 }
 
 export function unwrap(value: any) {
-  return value && value.__vayuRaw ? value.__vayuRaw : value;
+  return value?.__vayuRaw ? value.__vayuRaw : value;
 }
 
 /** Reconcile store state with new data, touching only changed keys. */

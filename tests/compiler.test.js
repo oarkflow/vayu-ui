@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { compile, compileCss } from "../dist/compiler.js";
-import { setupDom, tick } from "./helpers/dom.js";
+import { setupDom, } from "./helpers/dom.js";
 
 test("compiler emits template cloning and reactive bindings", async () => {
   setupDom();

@@ -392,7 +392,7 @@ export function createContext<T>(defaultValue?: T): Context<T> {
 export function useContext<T>(ctx: Context<T>): T {
   let owner = currentOwner;
   while (owner) {
-    if (owner.context && owner.context.has(ctx.id)) return owner.context.get(ctx.id);
+    if (owner.context?.has(ctx.id)) return owner.context.get(ctx.id);
     owner = owner.parent;
   }
   return ctx.defaultValue;

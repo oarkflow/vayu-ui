@@ -1,6 +1,6 @@
 // Collapsible and Accordion — headless disclosure widgets.
 import {
-  h, signal, onCleanup, untrack, createContext, useContext, useComponent, useControllable,
+  h, onCleanup, untrack, createContext, useContext, useComponent, useControllable,
   forwardProps, read, useId, nextIndex, isRtl,
 } from "./core.js";
 

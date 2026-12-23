@@ -61,7 +61,7 @@ test("data: query dedupe/cache/invalidate, mutation optimistic rollback", async 
   let calls = 0;
   const fetcher = async () => { calls++; return ["a"]; };
   const q1 = createQuery(["items"], fetcher, { client, staleTime: 10000 });
-  const q2 = createQuery(["items"], fetcher, { client, staleTime: 10000 });
+  const _q2 = createQuery(["items"], fetcher, { client, staleTime: 10000 });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(calls, 1);
   assert.deepEqual(q1.data(), ["a"]);
@@ -97,7 +97,7 @@ test("server: SSR escaping, stream, islands, server fn, prerender", async () => 
   const savedDocument = globalThis.document;
   delete globalThis.document; // SSR runs without a DOM, like a real server
   try {
-  const { h, Show, For } = await import("../dist/index.js");
+  const { h, For } = await import("../dist/index.js");
   const { renderToString, renderToStream, Island, defineServerFn, createRequestHandler, prerender } =
     await import("../dist/server.js");
   const App = () => h("main", null,

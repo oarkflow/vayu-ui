@@ -507,7 +507,7 @@ function utilityDeclarations(base: string, theme?: CssTheme, custom?: Record<str
   // typography size
   m = name.match(/^text-(.+)$/);
   if (m && FONT_SIZES[m[1]]) return `font-size:${FONT_SIZES[m[1]][0]};line-height:${FONT_SIZES[m[1]][1]}`;
-  if (m && m[1].startsWith("[")) {
+  if (m?.[1].startsWith("[")) {
     const value = m[1].slice(1, -1).replace(/_/g, " ");
     if (value.startsWith("color:")) return `color:${value.slice(6)}`;
     if (value.startsWith("length:")) return `font-size:${value.slice(7)}`;
@@ -787,7 +787,7 @@ export function extractClasses(source: string): string[] {
   const found = new Set<string>();
   // Keep CSS selector syntax, equals signs, and nested arbitrary values intact
   // (`data-[state=open]:block`, `[&>*]:flex`, `min-[900px]:grid`).
-  const token = /[A-Za-z0-9_\-:\/\.\[\]#%(),!@&><=*+~|]+/g;
+  const token = /[A-Za-z0-9_\-:/.[\]#%(),!@&><=*+~|]+/g;
   for (const match of source.matchAll(token)) {
     const candidate = match[0];
     if (candidate.length > 1 && /[a-z]/.test(candidate)) found.add(candidate);

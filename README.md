@@ -60,17 +60,18 @@ dynamic loading, component overrides and pack credits.
 
 ## Why
 
-| | Vayu UI 2.0.0 | Solid 2.0.5 | Svelte 5.61.1 | Vue 3.5.48 | React 19.3.1 |
+<!-- bench:start -->
+| | Vayu 2.1.3 | Solid 2.0.5 | Svelte 5.61.1 | Vue 3.5.48 | React 19.3.1 |
 | --- | --- | --- | --- | --- | --- |
-| Counter app, Brotli | **2,555 B** | 17,556 B | 19,865 B | 24,258 B | 59,382 B |
-| Rows app, Brotli | **4,129 B** | 19,841 B | 23,242 B | 24,758 B | 59,954 B |
+| Counter app, Brotli | **3,185 B** | 17,556 B | 19,865 B | 24,258 B | 59,382 B |
+| Rows app, Brotli | **6,072 B** | 19,841 B | 23,242 B | 24,758 B | 59,954 B |
 | Virtual DOM | No | No | No | Yes | Yes |
 | Component re-renders | Never | Never | Never | Yes | Yes |
 | Runtime dependencies | 0 | 0 | 0 | 0 | 0 |
 
-This table records a historical benchmark of Vayu UI 2.0.0. See
-[the results and methodology](bench/results.md) for details. After a build,
-run `pnpm bench:size` to measure the current checkout.
+Measured 2026-12-23 (Apple M2 Pro x10, Node v22.23.5, happy-dom 21.0.4); see [methodology and row-operation timings](bench/results.md).
+Regenerate with `pnpm bench && pnpm bench:readme`.
+<!-- bench:end -->
 
 ## Install / create
 
@@ -198,7 +199,9 @@ Each has a README and `./test.sh`:
 
 See [Production readiness](docs/production-readiness.md) for release checks,
 deployment considerations and remaining test coverage. Bundle sizes are
-reported without a size limit.
+enforced per example app and per subpath (`pnpm bench:size`). See
+[CONTRIBUTING.md](CONTRIBUTING.md) before sending a change.
+See [Using Vayu with Vite](docs/vite.md) for the Vite plugin.
 See [TypeScript and JSX](docs/typescript.md) for element typing, control prop
 types and custom-element declarations.
 See [Project configuration](docs/configuration.md) to change source/public/output
@@ -209,11 +212,15 @@ pnpm install
 pnpm dev          # playground app with HMR (http://localhost:5173)
 pnpm build        # playground/dist with hydration markers and size report
 pnpm preview      # serve playground/dist
-pnpm test         # framework and icon tests
-pnpm check        # tests, TypeScript consumer checks and size report
-pnpm test:browser # exercise both build modes in Chrome
+pnpm lint         # Biome lint
+pnpm test         # framework, component and robustness tests (leaks, hydration, fuzzing)
+pnpm test:coverage # same, with coverage thresholds
+pnpm check        # lint, tests, TypeScript consumer checks, size budgets, README table freshness
+pnpm test:browser # both build modes + axe-core a11y scans (BROWSER=chromium|firefox|webkit)
 pnpm pack:check   # verify the tarball, CLI exports and consumer types
-pnpm bench        # bundle sizes + row operations vs React/Solid/Vue/Svelte
+pnpm bench        # bundle sizes + row operations vs React/Solid/Vue/Svelte (happy-dom)
+pnpm bench:browser # the same row operations in a real browser (bench/browser-results.*.md)
+pnpm bench:readme # regenerate the comparison table above from bench/results.json
 pnpm publish      # publish the library to npm (runs tests, examples and package verification)
 pnpm release      # guided publish: login/version checks, pack preview, confirm, publish
 ```
@@ -232,8 +239,12 @@ pnpm release      # guided publish: login/version checks, pack preview, confirm,
 - Ecosystem is young: a headless component library with an optional styled kit (docs/components.md), but no devtools browser extension yet
   (the in-page devtools overlay exists). The default build requires `esbuild` (a devDependency in scaffolded apps).
   Devtools overlay and testing utilities are included.
-- DOM-operation benchmark ran in happy-dom on a shared VM. Bundle sizes are
-  exact; browser numbers need your hardware (`bench/browser.html`).
+- The default benchmark runs in happy-dom; real-browser numbers from `pnpm bench:browser`
+  are written to `bench/browser-results.<browser>.md` and depend on your hardware.
+- Hydration validates each claimed element's static shape against the client template and
+  replaces mismatching subtrees with fresh nodes (counted in `dispose.mismatches`); it does
+  not compare text content or attributes, which are bound on the client.
+- `VirtualList` supports fixed row heights only.
 
 ## License
 

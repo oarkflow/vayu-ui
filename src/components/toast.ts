@@ -4,7 +4,7 @@
 //   <Toaster toaster={toaster} />            // once, near the app root
 //   toaster.success("Saved");                // or toaster.toast({ title, description, variant, action })
 //   toaster.promise(save(), { loading: "Saving…", success: "Saved", error: e => e.message });
-import { h, signal, createEffect, onCleanup, untrack, useComponent, forwardProps, read, isBrowser, mountPortal, useId } from "./core.js";
+import { h, signal, onCleanup, untrack, useComponent, forwardProps, isBrowser, mountPortal, } from "./core.js";
 
 export interface ToastOptions {
   id?: string;
@@ -47,7 +47,7 @@ export function createToaster(options: ToasterOptions = {}): Toaster {
   let paused = false;
 
   const arm = (t: ToastItem, ms: number): void => {
-    if (!isFinite(ms) || ms <= 0) return;
+    if (!Number.isFinite(ms) || ms <= 0) return;
     // While paused (hover/focus) only record the time left; resume() starts it.
     if (paused) { timers.set(t.id, { handle: 0, remaining: ms, started: 0 }); return; }
     const handle = setTimeout(() => api.dismiss(t.id), ms);

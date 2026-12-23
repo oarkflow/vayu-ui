@@ -122,6 +122,6 @@ export function memo<C extends (...args: any[]) => any>(component: C): C {
 }
 
 /** Pass `ref` as a normal prop; forwardRef adapts the (props, ref) signature. */
-export function forwardRef<P, T>(render: (props: P, ref: any) => ReactNode): (props: P & { ref?: any }) => ReactNode {
+export function forwardRef<P, _T>(render: (props: P, ref: any) => ReactNode): (props: P & { ref?: any }) => ReactNode {
   return (props: any) => render(props, props.ref);
 }

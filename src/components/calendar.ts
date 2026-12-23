@@ -1,11 +1,11 @@
 // Calendar: single / multiple / range selection, full keyboard grid (WAI-ARIA date picker
 // pattern), multi-month, min/max/disabled dates, month/year dropdown caption, locale aware.
 import {
-  h, signal, createEffect, onCleanup, untrack, useComponent, useControllable, forwardProps, read, useId, isBrowser, isRtl, cx,
+  h, signal, createEffect, untrack, useComponent, useControllable, forwardProps, read, useId, isBrowser, isRtl, 
 } from "./core.js";
 import {
   type DateRange, startOfDay, startOfMonth, addDays, addMonths, addYears, isSameDay, isSameMonth, compareDay, isBeforeDay, isAfterDay,
-  isBetweenDays, clampDay, monthMatrix, formatDate, monthNames, weekdayNames, localeWeekStart, startOfWeek, endOfWeek, toISODate, isoWeek, isValidDate,
+  isBetweenDays, clampDay, monthMatrix, formatDate, monthNames, weekdayNames, localeWeekStart, startOfWeek, endOfWeek, toISODate, isoWeek, 
 } from "./date.js";
 import { icons } from "./icons.js";
 

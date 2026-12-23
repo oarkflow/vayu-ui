@@ -17,9 +17,24 @@ import { generateCss, extractClasses, expandApply, type GenerateCssOptions } fro
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, "package.json"), "utf8"));
+// Expand "./icons/*" style subpath patterns into one entry per generated file.
+function expandExport(key: string, target: any): [string, string][] {
+  if (!key.includes("*")) return [["vayu" + key.slice(1), target.default.slice(2)]];
+  const file: string = target.default.slice(2);
+  const [prefix, suffix] = file.split("*");
+  const dir = path.dirname(path.join(PKG_ROOT, prefix + "x"));
+  if (!fs.existsSync(dir)) return [];
+  const stem = prefix.slice(prefix.lastIndexOf("/") + 1);
+  return fs.readdirSync(dir)
+    .filter(name => name.startsWith(stem) && name.endsWith(suffix) && !name.endsWith(".d.ts"))
+    .map(name => {
+      const id = name.slice(stem.length, name.length - suffix.length);
+      return ["vayu" + key.slice(1).replace("*", id), file.replace("*", id)] as [string, string];
+    });
+}
 const clientModules = Object.fromEntries(Object.entries(pkg.exports)
   .filter(([key, target]) => typeof target === "object" && !["./compiler", "./eslint-plugin"].includes(key))
-  .map(([key, target]: [string, any]) => ["vayu" + key.slice(1), target.default.slice(2)]));
+  .flatMap(([key, target]: [string, any]) => expandExport(key, target)));
 
 const MIME: Record<string, string> = {
   ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -766,7 +781,7 @@ export async function buildApp(options: any = {}) {
     try {
       const result = await esbuild.build({
         entryPoints: [main], bundle: true, minify: buildConfig.minify !== false, treeShaking: true, format: "esm", splitting: !singleFile && chunking === "split",
-        target: buildConfig.target || "es2022", legalComments: "none", metafile: true, sourcemap: sourcemap ? true : false,
+        target: buildConfig.target || "es2022", legalComments: "none", metafile: true, sourcemap: !!sourcemap,
         entryNames: buildConfig.entryNames || "[name]-[hash]", chunkNames: buildConfig.chunkNames || "[name]-[hash]", assetNames: buildConfig.assetNames || "[name]-[hash]",
         define: { "process.env.NODE_ENV": '"production"', ...(buildConfig.define || {}) },
         external: ["node:*", "typescript", ...(buildConfig.external || [])], outdir: assets,

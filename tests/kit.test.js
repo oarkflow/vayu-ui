@@ -6,7 +6,7 @@ import path from "node:path";
 import { h, signal } from "../dist/index.js";
 import { Button, KitProvider, Dialog, DialogContent, DialogTitle, Toaster, createToaster, resetUI } from "../dist/components.js";
 import { inlinePackageCss, createApp, buildApp } from "../dist/cli.js";
-import { setup, $, $$, click, render } from "./helpers/ui.js";
+import { setup, $, render } from "./helpers/ui.js";
 
 const KIT = fs.readFileSync(new URL("../src/kit/kit.css", import.meta.url), "utf8");
 test.beforeEach(() => { setup(); resetUI(); });
@@ -23,7 +23,7 @@ test("kit.css: every component rule is zero-specificity and structurally valid",
     assert.equal((rule.match(/\{/g) || []).length, 1, "one declaration block: " + rule.slice(0, 80));
   }
   // Only the token blocks and keyframes sit outside :where.
-  assert.ok(!/^[.#\[][^\n{]*\{/m.test(KIT.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^\n]*\n/g, "").replace(/^@layer[^\n]*$/gm, "").replace(/^\}\s*$/gm, "")), "no unscoped, specific selectors");
+  assert.ok(!/^[.#[][^\n{]*\{/m.test(KIT.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^\n]*\n/g, "").replace(/^@layer[^\n]*$/gm, "").replace(/^\}\s*$/gm, "")), "no unscoped, specific selectors");
   const components = ["Button", "Toggle", "Checkbox", "ToggleSwitch", "RadioGroup", "TextField", "Progress", "Avatar", "Separator", "Accordion", "Collapsible", "Tabs",
     "Dialog", "AlertDialog", "Popover", "Tooltip", "Menu", "Select", "Toaster", "Calendar", "TimeField", "TimePicker", "DatePicker", "DateTimePicker", "DateRangePicker",
     "Slider", "Combobox", "MultiSelect"];

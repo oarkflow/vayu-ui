@@ -1,7 +1,7 @@
 // Checkbox, Switch, RadioGroup/Radio, TextField (+Label/Input/Textarea/...) — headless.
 import {
   h, signal, createEffect, onCleanup, untrack, createContext, useContext, useComponent, useControllable,
-  forwardProps, read, isBrowser, useId, nextIndex, isRtl, cx,
+  forwardProps, read, useId, nextIndex, isRtl, cx,
 } from "./core.js";
 import type { JSXValue, VayuComponentBaseProps } from "../core/jsx-types.js";
 

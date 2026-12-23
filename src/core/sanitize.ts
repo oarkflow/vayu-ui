@@ -21,8 +21,8 @@ const VOID = new Set(["br", "hr", "img"]);
 const URL_ATTRS = new Set(["href", "src"]);
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
-const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)\s*\/?>/y;
-const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g;
+const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)\s*\/?>/y;
+const ATTR = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g;
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -58,7 +58,7 @@ export function sanitizeHtml(input: unknown, options: SanitizeOptions = {}): str
     i = lt + m[0].length;
     const [, closing, rawName, rawAttrs] = m;
     const name = rawName.toLowerCase();
-    if (!Object.prototype.hasOwnProperty.call(allow, name)) continue; // drop tag, keep inner text
+    if (!Object.hasOwn(allow, name)) continue; // drop tag, keep inner text
     if (closing) { if (!VOID.has(name)) out += `</${name}>`; continue; }
     let attrs = "";
     let blank = false;

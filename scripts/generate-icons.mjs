@@ -46,7 +46,7 @@ const manifest = [];
 const names = {};
 for (const pack of IconsManifest) {
   const { id } = pack;
-  assert.equal(pkg.exports["./icons/" + id]?.default, "./dist/icons/" + id + ".js");
+  assert.equal(pkg.exports["./icons/*"]?.default, "./dist/icons/*.js");
   const read = ext => fs.readFileSync(path.join(source, id, "index." + ext), "utf8");
   const expected = Array.from(read("d.ts").matchAll(/export declare const (\w+): IconType;/g), m => m[1]);
   const js = [header, 'import { renderIcon } from "../icons.js";\n'];

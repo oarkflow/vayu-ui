@@ -205,7 +205,7 @@ test("Menu: keyboard open, arrows, typeahead, select closes + restores focus, di
 
 test("Menu: checkbox and radio items keep the menu open and manage state", () => {
   const checks = [], radios = [];
-  const { host } = render(() => h(Menu, { defaultOpen: true }, () => [
+  render(() => h(Menu, { defaultOpen: true }, () => [
     h(MenuTrigger, null, "View"),
     h(MenuContent, null, () => [
       h(MenuCheckboxItem, { defaultChecked: true, onCheckedChange: v => checks.push(v) }, "Grid"),

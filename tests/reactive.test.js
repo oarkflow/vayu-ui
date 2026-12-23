@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { signal, computed, createEffect, batch, untrack, createRoot, onCleanup, createContext, useContext } from "../dist/reactive.js";
+import { signal, computed, createEffect, batch, untrack, createRoot, onCleanup, } from "../dist/reactive.js";
 import { h, mount, Show, For, ErrorBoundary } from "../dist/index.js";
 import { setupDom, tick } from "./helpers/dom.js";
 

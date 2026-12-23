@@ -4,8 +4,8 @@ import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { setupDom, tick } from "./helpers/dom.js";
-import { h, mount, signal, Tabs, trapFocus } from "../dist/index.js";
+import { setupDom, } from "./helpers/dom.js";
+import { h, mount, Tabs, trapFocus } from "../dist/index.js";
 import plugin from "../dist/eslint-plugin.js";
 import { rewriteCssUrls, createApp, buildApp, previewServer } from "../dist/cli.js";
 

@@ -81,7 +81,7 @@ export function createForm(options: any = {}) {
   }
 
   async function handleSubmit(e: any) {
-    if (e && e.preventDefault) e.preventDefault();
+    if (e?.preventDefault) e.preventDefault();
     submitCount.update((n: any) => n + 1);
     const allTouched: Record<string, boolean> = {};
     for (const key of Object.keys(values.peek())) allTouched[key] = true;

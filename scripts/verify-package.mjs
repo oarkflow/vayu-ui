@@ -17,7 +17,12 @@ try {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const ts = path.dirname(require.resolve("typescript/package.json"));
   fs.symlinkSync(ts, path.join(dir, "node_modules", "typescript"), "dir");
-  for (const [name, entry] of Object.entries(pkg.exports)) {
+  const catalog = await import(pathToFileURL(path.join(root, "dist/icons/catalog.js")));
+  const entries = Object.entries(pkg.exports).flatMap(([name, entry]) => name.includes("*")
+    ? catalog.IconsManifest.map(pack => [name.replace("*", pack.id), { types: entry.types.replace("*", pack.id), default: entry.default.replace("*", pack.id) }])
+    : [[name, entry]]);
+  assert.ok(entries.length >= catalog.IconsManifest.length + 20, "icon subpaths expanded");
+  for (const [name, entry] of entries) {
     if (typeof entry === "string") {
       assert.ok(fs.existsSync(path.join(root, entry)), name);
       continue;

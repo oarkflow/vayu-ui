@@ -3,7 +3,7 @@ import { createQuery, createSignal, computed, useMemo, useNavigate, useSearchPar
 const [count, setCount] = createSignal(1);
 setCount(previous => previous + 1);
 const derived = computed(() => count() * 2);
-const total: number = useMemo(derived).peek();
+const _total: number = useMemo(derived).peek();
 // @ts-expect-error derived values cannot be written
 derived.set(2);
 // @ts-expect-error setters must preserve the original type
@@ -13,8 +13,8 @@ const query = createQuery(["users"], async ({ signal }) => {
   signal.throwIfAborted();
   return [{ name: "Ada" }];
 });
-const name: string | undefined = query.data()?.[0].name;
-const [params, update] = useSearchParams();
+const _name: string | undefined = query.data()?.[0].name;
+const [_params, update] = useSearchParams();
 update({ page: "2" });
 useNavigate()("/dashboard");
 
@@ -25,7 +25,7 @@ import { loadIcon, type IconPack } from "vayu/icons/catalog";
 const icon: IconType = FiSearch;
 Icon({ icon, size: count, strokeWidth: 2, title: "Search", onClick: event => event.preventDefault() });
 const pack: IconPack = "fa6";
-const result: Promise<IconType> = loadIcon(pack, "FaGithub");
+const _result: Promise<IconType> = loadIcon(pack, "FaGithub");
 // @ts-expect-error sizes are SVG lengths
 FiSearch({ size: false });
 
@@ -34,7 +34,7 @@ import { createRequestHandler, defineServerFn } from "vayu/server";
 import { createRouter } from "vayu/router";
 defineServerFn<[id: string], number>("user.lookup", id => id.length);
 const lookupUser = serverFn<[id: string], number>("user.lookup", { credentials: "same-origin" });
-const lookupResult: Promise<number> = lookupUser("42");
+const _lookupResult: Promise<number> = lookupUser("42");
 // @ts-expect-error server function argument types are preserved
 lookupUser(42);
 createRouter({ mode: "memory", routes: [{

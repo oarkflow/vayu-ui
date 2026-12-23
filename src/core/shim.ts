@@ -40,7 +40,7 @@ export function installShims(): string[] {
   }
   if (typeof (Object as any).hasOwn !== "function") {
     (Object as any).hasOwn = (obj: object, key: PropertyKey) =>
-      Object.prototype.hasOwnProperty.call(obj, key);
+      Object.hasOwn(obj, key);
     installed.push("Object.hasOwn");
   }
   if (typeof g.requestIdleCallback !== "function" && typeof setTimeout === "function") {

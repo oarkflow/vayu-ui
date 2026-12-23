@@ -1,7 +1,7 @@
 // Slider: single value or multi-thumb range. Keyboard (arrows, Page, Home/End), pointer drag with
 // capture, step snapping, min distance between thumbs, marks, RTL/vertical/inverted, form inputs.
 import {
-  h, signal, createEffect, untrack, useComponent, useControllable, forwardProps, read, isBrowser, isRtl, assignRef, useId,
+  h, signal, untrack, useComponent, useControllable, forwardProps, read, isBrowser, isRtl, assignRef, useId,
 } from "./core.js";
 
 /** Decimal places of a step, so 0.1 steps do not accumulate float noise. */

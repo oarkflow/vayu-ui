@@ -6,7 +6,7 @@ import path from "node:path";
 import http from "node:http";
 import { setupDom, tick } from "./helpers/dom.js";
 import {
-  sanitizeHtml, createI18n, onGlobalError, signal, createEffect, createRoot, mount, h, ErrorBoundary,
+  sanitizeHtml, createI18n, onGlobalError, createEffect, createRoot, mount, h, ErrorBoundary,
   createRouter, createRequestHandler, defineServerFn,
 } from "../dist/index.js";
 import { safeJoin, loadEnv, applyEnv, createApp, buildApp, previewServer, devServer } from "../dist/cli.js";

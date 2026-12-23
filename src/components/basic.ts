@@ -2,7 +2,7 @@
 import {
   h, signal, createEffect, onCleanup, untrack, useComponent, useControllable, forwardProps, read, isBrowser,
 } from "./core.js";
-import type { JSXChild, JSXEventHandler, JSXValue, VayuComponentBaseProps } from "../core/jsx-types.js";
+import type { JSXValue, VayuComponentBaseProps } from "../core/jsx-types.js";
 
 export interface ButtonProps extends VayuComponentBaseProps {
   as?: "button" | "a";

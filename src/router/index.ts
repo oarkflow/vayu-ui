@@ -110,7 +110,7 @@ let announcer: any = null;
 function announceRoute(options: any, loc: any) {
   if (options.a11y === false || typeof document === "undefined" || !document.body) return;
   if (!announcer) announcer = { el: null };
-  if (!announcer.el || !announcer.el.isConnected) {
+  if (!announcer.el?.isConnected) {
     const el = document.createElement("div");
     el.setAttribute("aria-live", "assertive");
     el.setAttribute("aria-atomic", "true");

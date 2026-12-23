@@ -86,133 +86,9 @@
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"
     },
-    "./icons/catalog": {
-      "types": "./dist/icons/catalog.d.ts",
-      "default": "./dist/icons/catalog.js"
-    },
-    "./icons/ci": {
-      "types": "./dist/icons/ci.d.ts",
-      "default": "./dist/icons/ci.js"
-    },
-    "./icons/fa": {
-      "types": "./dist/icons/fa.d.ts",
-      "default": "./dist/icons/fa.js"
-    },
-    "./icons/fa6": {
-      "types": "./dist/icons/fa6.d.ts",
-      "default": "./dist/icons/fa6.js"
-    },
-    "./icons/io": {
-      "types": "./dist/icons/io.d.ts",
-      "default": "./dist/icons/io.js"
-    },
-    "./icons/io5": {
-      "types": "./dist/icons/io5.d.ts",
-      "default": "./dist/icons/io5.js"
-    },
-    "./icons/md": {
-      "types": "./dist/icons/md.d.ts",
-      "default": "./dist/icons/md.js"
-    },
-    "./icons/ti": {
-      "types": "./dist/icons/ti.d.ts",
-      "default": "./dist/icons/ti.js"
-    },
-    "./icons/go": {
-      "types": "./dist/icons/go.d.ts",
-      "default": "./dist/icons/go.js"
-    },
-    "./icons/fi": {
-      "types": "./dist/icons/fi.d.ts",
-      "default": "./dist/icons/fi.js"
-    },
-    "./icons/lu": {
-      "types": "./dist/icons/lu.d.ts",
-      "default": "./dist/icons/lu.js"
-    },
-    "./icons/gi": {
-      "types": "./dist/icons/gi.d.ts",
-      "default": "./dist/icons/gi.js"
-    },
-    "./icons/wi": {
-      "types": "./dist/icons/wi.d.ts",
-      "default": "./dist/icons/wi.js"
-    },
-    "./icons/di": {
-      "types": "./dist/icons/di.d.ts",
-      "default": "./dist/icons/di.js"
-    },
-    "./icons/ai": {
-      "types": "./dist/icons/ai.d.ts",
-      "default": "./dist/icons/ai.js"
-    },
-    "./icons/bs": {
-      "types": "./dist/icons/bs.d.ts",
-      "default": "./dist/icons/bs.js"
-    },
-    "./icons/ri": {
-      "types": "./dist/icons/ri.d.ts",
-      "default": "./dist/icons/ri.js"
-    },
-    "./icons/fc": {
-      "types": "./dist/icons/fc.d.ts",
-      "default": "./dist/icons/fc.js"
-    },
-    "./icons/gr": {
-      "types": "./dist/icons/gr.d.ts",
-      "default": "./dist/icons/gr.js"
-    },
-    "./icons/hi": {
-      "types": "./dist/icons/hi.d.ts",
-      "default": "./dist/icons/hi.js"
-    },
-    "./icons/hi2": {
-      "types": "./dist/icons/hi2.d.ts",
-      "default": "./dist/icons/hi2.js"
-    },
-    "./icons/si": {
-      "types": "./dist/icons/si.d.ts",
-      "default": "./dist/icons/si.js"
-    },
-    "./icons/sl": {
-      "types": "./dist/icons/sl.d.ts",
-      "default": "./dist/icons/sl.js"
-    },
-    "./icons/im": {
-      "types": "./dist/icons/im.d.ts",
-      "default": "./dist/icons/im.js"
-    },
-    "./icons/bi": {
-      "types": "./dist/icons/bi.d.ts",
-      "default": "./dist/icons/bi.js"
-    },
-    "./icons/cg": {
-      "types": "./dist/icons/cg.d.ts",
-      "default": "./dist/icons/cg.js"
-    },
-    "./icons/vsc": {
-      "types": "./dist/icons/vsc.d.ts",
-      "default": "./dist/icons/vsc.js"
-    },
-    "./icons/tb": {
-      "types": "./dist/icons/tb.d.ts",
-      "default": "./dist/icons/tb.js"
-    },
-    "./icons/tfi": {
-      "types": "./dist/icons/tfi.d.ts",
-      "default": "./dist/icons/tfi.js"
-    },
-    "./icons/rx": {
-      "types": "./dist/icons/rx.d.ts",
-      "default": "./dist/icons/rx.js"
-    },
-    "./icons/pi": {
-      "types": "./dist/icons/pi.d.ts",
-      "default": "./dist/icons/pi.js"
-    },
-    "./icons/lia": {
-      "types": "./dist/icons/lia.d.ts",
-      "default": "./dist/icons/lia.js"
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
     }
   },
   "bin": {
@@ -223,16 +99,20 @@
     "build": "pnpm build:lib && node bin/vayu.js build --root playground --hydrate && node bench/size.mjs",
     "build:lib": "node scripts/sync-version.mjs && tsc -p tsconfig.json && node scripts/generate-icons.mjs",
     "preview": "node bin/vayu.js preview --root playground",
-    "test": "pnpm build:lib && node --test tests/*.test.js",
-    "check": "pnpm test && tsc -p tsconfig.check.json && node bench/size.mjs",
+    "test": "pnpm build:lib && node --expose-gc --test tests/*.test.js",
+    "check": "pnpm lint && pnpm test && tsc -p tsconfig.check.json && pnpm bench:size && pnpm bench:readme --check",
     "test:browser": "pnpm build:lib && node scripts/browser-smoke.mjs",
     "bench": "node bench/run.mjs",
-    "bench:size": "node bench/size.mjs",
+    "bench:size": "node bench/size.mjs && node bench/subpath-size.mjs",
     "pack:check": "node scripts/verify-package.mjs",
     "prepublishOnly": "pnpm check && pnpm test:examples && pnpm pack:check",
     "release": "bash scripts/publish.sh",
     "test:examples": "pnpm -r --filter \"@vayu/example-*\" test",
-    "prepack": "pnpm build:lib"
+    "prepack": "pnpm build:lib",
+    "lint": "biome lint",
+    "test:coverage": "pnpm build:lib && node --expose-gc --test --experimental-test-coverage --test-coverage-include='dist/**' --test-coverage-exclude='dist/icons/**' --test-coverage-lines=82 --test-coverage-functions=80 --test-coverage-branches=75 tests/*.test.js",
+    "bench:browser": "node bench/browser-run.mjs",
+    "bench:readme": "node scripts/update-readme-bench.mjs"
   },
   "peerDependencies": {
     "typescript": ">=5.0"
@@ -243,9 +123,12 @@
     }
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/node": "26.6.12",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
     "react-icons": "5.7.0",
     "typescript": "5.9.3"
   },
