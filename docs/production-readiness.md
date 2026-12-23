@@ -6,11 +6,11 @@ your product depends on.
 
 | Area | Coverage in this repository | Remaining work for broader coverage |
 | --- | --- | --- |
-| DOM and lifecycle | Keyed row replacement, cleanup, cancelled mounts, stale promises, hydration fallback, ARIA state | Long-running memory profiles and complex hydration mismatch recovery |
+| DOM and lifecycle | Keyed row replacement, cleanup, cancelled mounts, stale promises, ARIA state, subscription-leak and heap-growth tests, hydration recovery from extra/missing/wrong/truncated server HTML, compiler fuzzing | Multi-hour memory profiles in a real browser; text/attribute-level hydration drift is not detected |
 | Routing | Initial guards, loader cancellation, lazy imports, retry views, history paths and nested navigation | Back/forward guard edge cases across browser engines |
 | Data and SSR | Query deduplication, cancellation, cache snapshots, concurrent renders, streaming shell and Node disconnect cleanup | Sustained concurrent traffic, slow upstream services and deployment proxy buffering |
 | SVG icons | Every export checked and server-rendered, individual browser interactions, SSR root claiming and SVG reference IDs | Visual regression testing across all families and themes |
-| Tooling | Strict TypeScript consumers, HMR, example apps, packaged exports and CLI, Chrome smoke tests of both output modes | Firefox, WebKit, mobile and assistive technology coverage |
+| Tooling | Strict TypeScript consumers, HMR, example apps, packaged exports and CLI, Chromium/Firefox/WebKit smoke tests of both output modes, axe-core WCAG A/AA scans of playground pages, Vite 8 build, Linux/macOS/Windows CI, lint and coverage thresholds | Mobile browsers and screen-reader testing (axe finds only a subset of accessibility issues) |
 | Public API | Typed signal tuples, read-only derived values, query results, route params, icon components, native HTML/SVG JSX attributes, and typed Button/Toggle/Progress/Separator/Avatar/TextField/DatePicker props; server function client/server signatures and request limits | Component-specific types for the remaining compound widgets and stricter route option types |
 
 ## Release checks
@@ -27,6 +27,9 @@ pnpm pack:check
 pnpm build
 ```
 
+`pnpm bench:size` also enforces per-subpath Brotli budgets (`bench/subpath-size.mjs`) and a tree-shaking probe,
+so a feature that stops being tree-shakeable fails the check. `pnpm bench:browser` measures row operations
+in a real browser; CI runs it with a coarse regression gate (`BENCH_MAX_RATIO`).
 The size report measures the shipped playground and tree-shaken framework
 examples, not the full icon catalog. `vayu` and `vayu-counter` Brotli budgets
 default to 7,500 B and 3,800 B; set `VAYU_APP_BROTLI_BUDGET` or

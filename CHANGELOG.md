@@ -1,11 +1,29 @@
 # Changelog
 
-## 2.1.3
-
-- Dev and preview servers default to loopback, block dotfiles, enforce realpath-contained serving, and only use SPA fallback for browser navigations. Missing preview builds return a clear 503.
-- `vayu create` refuses to overwrite scaffold files unless `--force` is passed. Package version is the source for CLI and scaffold version reporting.
-
 ## Unreleased
+
+**Reliability.** Hydration now validates each claimed server element against the client
+template (tag order, missing or extra nodes, slot markers). Previously an extra sibling,
+a missing element or a wrong tag was claimed anyway and left stale or misplaced DOM
+(for example list rows rendered outside their `<ul>`); such nodes are now replaced by fresh
+ones and counted in `dispose.mismatches`. New tests cover mount/dispose leaks, heap growth,
+eight hydration-mismatch shapes and compiler fuzzing (random JSX in every target/mode,
+truncated and garbage input).
+
+**Components.** `Pagination` (+ `paginationRange`), `DataTable` (sorting, paging, stable,
+keyed rows), `VirtualList` (fixed-height windowing, `scrollToIndex`) and `Drawer` (edge-docked
+Dialog), with styled-kit CSS and a playground "Data" tab.
+
+**Accessibility.** The kit's muted text colour now meets WCAG AA contrast on muted
+backgrounds. Playground pages are scanned with axe-core in Chromium, Firefox and WebKit.
+
+**Tooling.** Biome lint (`pnpm lint`), coverage thresholds (`pnpm test:coverage`), per-subpath
+Brotli budgets (`pnpm bench:size`), a real-browser benchmark (`pnpm bench:browser`), Playwright
+cross-browser smoke tests (`BROWSER=chromium|firefox|webkit pnpm test:browser`; this script was
+failing since the CLI began requiring output directories inside the project root), declaration
+and source maps, a single `./icons/*` export pattern replacing 31 hand-written entries, and a
+generated README comparison table (`pnpm bench:readme`). CI now also targets macOS and Windows and runs the browser suite in all three engines.
+Docs: [Vite integration](docs/vite.md), CONTRIBUTING, SECURITY.
 
 **SVG icons.** All 50,939 exports from the 31 packs in react-icons 5.7.0
 are available through `vayu/icons/<pack>`. Added a searchable gallery,
@@ -148,3 +166,8 @@ forms, SSR streaming, SSG, islands, resumable actions, server functions,
 CLI, devtools overlay, testing utilities, full TypeScript types, six
 examples with test scripts, and a benchmark harness vs React 19.3.1,
 Solid 2.0.5, Vue 3.5.48, Svelte 5.61.1.
+
+## 2.1.3
+
+- Dev and preview servers default to loopback, block dotfiles, enforce realpath-contained serving, and only use SPA fallback for browser navigations. Missing preview builds return a clear 503.
+- `vayu create` refuses to overwrite scaffold files unless `--force` is passed. Package version is the source for CLI and scaffold version reporting.
